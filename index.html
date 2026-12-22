@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>项目总控台 · 网页 / 视频 / App</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --bar: #0b0f17;
+      --card: #111724;
+      --card-2: #161f30;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2f7;
+      --muted: #8e9bb0;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      padding-bottom: 36px;
+    }
+
+    /* 深色状态栏 + 总控顶栏 */
+    .status-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 14px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    .gm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .gm-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .gm-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-accent {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    /* 指标条 */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 16px 4px;
+    }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric .k { font-size: 11px; color: var(--muted); }
+    .metric .v { font-size: 16px; font-weight: 700; margin-top: 3px; }
+
+    /* 项目卡片列表 */
+    .wrap {
+      padding: 10px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .proj-name {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    select.status-sel {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .pm-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .groups {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .group-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .badge-lead {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .emp-list {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    textarea.note {
+      width: 100%;
+      min-height: 58px;
+      resize: vertical;
+      background: #0b1019;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    textarea.note:focus { border-color: rgba(56, 189, 248, 0.5); }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="status-bar">
+    <div class="status-top">
+      <span class="live-dot">GM 在线 · 4级架构</span>
+      <span id="clock">--:--:--</span>
+    </div>
+    <div class="gm-row">
+      <div>
+        <div class="gm-title">项目总控台</div>
+        <div class="gm-sub">Vivo X300 快捷看板 · 自动保存本地状态</div>
+      </div>
+      <div class="pill-group">
+        <button class="btn btn-accent" onclick="copyGM()">复制 GM 口令</button>
+        <button class="btn" onclick="resetState()">重置</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><div class="k">项目总数</div><div class="v">3 个</div></div>
+    <div class="metric"><div class="k">兜底组长</div><div class="v">6 位</div></div>
+    <div class="metric"><div class="k">进行中</div><div class="v" id="activeCount">3 个</div></div>
+  </section>
+
+  <main class="wrap" id="cards"></main>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const STORAGE_KEY = "ai_org_dashboard_v1";
+
+    const DEFAULT_PROJECTS = [
+      {
+        id: "web",
+        name: "1. 网页项目",
+        tag: "Web",
+        pm: "@网页项目经理",
+        status: "进行中",
+        note: "当前重点：落地页结构与表单提交联调。",
+        groups: [
+          { lead: "@体验与前端组长", emp: "UI与文案员工 · 交互与动效员工" },
+          { lead: "@后端与上线组长", emp: "数据与接口员工 · 部署与检查员工" }
+        ]
+      },
+      {
+        id: "video",
+        name: "2. 视频项目",
+        tag: "Video",
+        pm: "@视频项目经理",
+        status: "进行中",
+        note: "当前重点：3 秒钩子脚本 + 竖屏分镜表。",
+        groups: [
+          { lead: "@内容策划组长", emp: "脚本员工 · 标题封面员工" },
+          { lead: "@制作与发布组长", emp: "分镜画面员工 · 字幕发布员工" }
+        ]
+      },
+      {
+        id: "app",
+        name: "3. App 项目",
+        tag: "App",
+        pm: "@App项目经理",
+        status: "待验收",
+        note: "当前重点：Android 布局适配与异常兜底提示。",
+        groups: [
+          { lead: "@产品与界面组长", emp: "流程与文案员工 · 界面布局员工" },
+          { lead: "@开发与测试组长", emp: "代码实现员工 · 测试与排错员工" }
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_PROJECTS);
+      } catch {
+        return structuredClone(DEFAULT_PROJECTS);
+      }
+    }
+
+    let projects = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+      updateMetrics();
+    }
+
+    function updateMetrics() {
+      const active = projects.filter(p => p.status === "进行中").length;
+      document.getElementById("activeCount").textContent = `${active} 个`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    async function copyText(text, label = "已复制派工口令") {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(label);
+    }
+
+    function copyGM() {
+      const summary = projects
+        .map(p => `- ${p.name}（${p.status}）：${p.note}`)
+        .join("\n");
+      copyText(
+        `请以【项目总经理】身份统筹以下 3 个项目并给出派工单：\n${summary}`,
+        "已复制 GM 总控口令"
+      );
+    }
+
+    function resetState() {
+      projects = structuredClone(DEFAULT_PROJECTS);
+      saveState();
+      render();
+      showToast("已恢复默认状态");
+    }
+
+    function render() {
+      const container = document.getElementById("cards");
+      container.innerHTML = "";
+
+      projects.forEach((p, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="proj-name">${p.name} <span class="tag">${p.tag}</span></div>
+            <select class="status-sel" data-idx="${idx}">
+              ${["进行中", "卡点兜底", "待验收", "已完成"].map(s =>
+                `<option value="${s}" ${p.status === s ? "selected" : ""}>${s}</option>`
+              ).join("")}
+            </select>
+          </div>
+          <div class="pm-line">
+            <span>负责人：<strong>${p.pm}</strong></span>
+            <span>组长闭环兜底</span>
+          </div>
+          <div class="groups">
+            ${p.groups.map(g => `
+              <div class="group-box">
+                <div class="group-title">
+                  <span>${g.lead}</span>
+                  <span class="badge-lead">兜底</span>
+                </div>
+                <div class="emp-list">${g.emp}</div>
+              </div>
+            `).join("")}
+          </div>
+          <textarea class="note" data-idx="${idx}" placeholder="记录当前任务或卡点...">${p.note}</textarea>
+          <div class="card-actions">
+            <button class="btn btn-accent" data-copy-pm="${idx}">复制 ${p.pm} 指令</button>
+            <button class="btn" data-copy-lead="${idx}">复制组长兜底指令</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("select.status-sel").forEach(sel => {
+        sel.addEventListener("change", e => {
+          const i = Number(e.target.dataset.idx);
+          projects[i].status = e.target.value;
+          saveState();
+          showToast(`${projects[i].name} 状态已更新`);
+        });
+      });
+
+      container.querySelectorAll("textarea.note").forEach(ta => {
+        ta.addEventListener("input", e => {
+          const i = Number(e.target.dataset.idx);
+          projects[i].note = e.target.value;
+          saveState();
+        });
+      });
+
+      container.querySelectorAll("[data-copy-pm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = projects[Number(btn.dataset.copyPm)];
+          copyText(`${p.pm} 请按当前状态拆解任务并派给两位组长：${p.note}`, `已复制 ${p.pm}`);
+        });
+      });
+
+      container.querySelectorAll("[data-copy-lead]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = projects[Number(btn.dataset.copyLead)];
+          const leads = p.groups.map(g => g.lead).join("、");
+          copyText(`${leads} 针对以下卡点直接给出兜底解决方案与可执行代码/方案：${p.note}`, "已复制组长兜底指令");
+        });
+      });
+
+      updateMetrics();
+    }
+
+    function tick() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toTimeString().slice(0, 8);
+    }
+
+    render();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
