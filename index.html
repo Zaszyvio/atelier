@@ -3,269 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070b12" />
-  <title>ATELIER OS · 虚拟办公室</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <title>ATELIER TOWER · 五层办公大楼</title>
   <style>
     :root {
-      --bg: #05080f;
-      --panel: #0c1220;
-      --panel-2: #121b2e;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #eef3fb;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
+      --bg: #080b10;
+      --surface: #111620;
+      --surface-2: #171e2c;
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --brass: #d6b370;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --info: #38bdf8;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(214, 179, 112, 0.08), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
-      padding-bottom: 36px;
+      padding-bottom: 32px;
     }
 
+    /* 顶部状态栏 */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(8, 12, 21, 0.92);
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.94);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-
-    .topbar-row {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
+    .brand-wrap { display: flex; flex-direction: column; gap: 2px; }
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 14px;
+      font-weight: 700;
       letter-spacing: 0.6px;
     }
-
-    .dot {
-      width: 8px;
-      height: 8px;
+    .brand i {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--ok);
-      box-shadow: 0 0 10px var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      display: inline-block;
     }
+    .sub { font-size: 11px; color: var(--muted); }
 
-    .meta {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .clock { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
     .btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
       color: var(--text);
-      border-radius: 10px;
-      padding: 7px 11px;
+      border-radius: 9px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-
-    .btn:active { transform: scale(0.96); }
-    .btn-accent {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #bae6fd;
+    .btn:active { transform: scale(0.97); }
+    .btn-brass {
+      background: rgba(214, 179, 112, 0.16);
+      border-color: rgba(214, 179, 112, 0.45);
+      color: #f3dfb0;
     }
 
-    .subbar {
+    /* 首屏：五层办公大楼剖面 */
+    .tower-section {
+      padding: 10px 12px 0;
+    }
+
+    .tower-frame {
+      background: linear-gradient(180deg, #101622 0%, #0c1018 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .tower-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .legend {
-      display: flex;
-      gap: 10px;
+      align-items: center;
       font-size: 11px;
       color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
     }
 
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-
-    /* 2.5D 游戏舞台 */
-    .stage-wrap { padding: 14px 12px 0; }
-
-    .stage-card {
-      position: relative;
-      background: linear-gradient(180deg, #0b1324 0%, #070b14 100%);
-      border: 1px solid rgba(125, 211, 252, 0.22);
-      border-radius: 20px;
-      padding: 10px 10px 12px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
-    }
-
-    .stage-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0 4px 6px;
+    .floors {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column-reverse; /* 1F 在最底，5F 在最顶 */
+      gap: 6px;
     }
 
-    svg.game-map {
-      width: 100%;
-      height: auto;
-      display: block;
-      user-select: none;
-    }
-
-    .room {
-      cursor: pointer;
-      transition: filter 0.18s ease;
-    }
-
-    .room:active { filter: brightness(1.22); }
-
-    .room.room-active .room-floor {
-      stroke: #7dd3fc !important;
-      stroke-width: 3 !important;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
-    }
-
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-
-    .char {
-      animation: bob 2.2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    .screen-glow {
-      animation: pulse 2.8s ease-in-out infinite;
-    }
-
-    /* 快捷切换条 */
-    .quick-tabs {
+    .floor {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 12px 12px 0;
+      grid-template-columns: 44px 1fr;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #131926;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .qtab {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 6px;
+    .floor.is-selected {
+      border-color: var(--brass);
+      box-shadow: 0 0 0 1px rgba(214, 179, 112, 0.35);
+    }
+
+    .floor-no {
+      background: #0d121c;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+    }
+    .floor-no strong { font-size: 13px; color: var(--brass); }
+    .floor-no span { font-size: 9px; color: var(--muted); }
+
+    .floor-rooms {
+      display: grid;
+      grid-template-columns: 1fr 56px;
+      min-height: 62px;
+    }
+
+    .room-btn {
+      border: 0;
+      background: transparent;
       color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
+      text-align: left;
+      padding: 8px 10px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
     }
+    .room-btn:active { background: rgba(255, 255, 255, 0.04); }
 
-    .qtab.active {
-      border-color: rgba(56, 189, 248, 0.65);
-      background: rgba(56, 189, 248, 0.16);
-      color: #e0f2fe;
-    }
-
-    /* 底部派工抽屉 */
-    .drawer {
-      margin: 12px 12px 0;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-    }
-
-    .drawer-head {
+    .room-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .room-name { font-size: 13px; font-weight: 700; }
+    .room-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .room-meta {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wc-btn {
+      border: 0;
+      border-left: 1px dashed rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      padding: 4px;
+    }
+    .wc-btn:active,
+    .wc-btn.is-selected {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+    }
+    .wc-icon { font-size: 13px; font-weight: 700; }
+
+    .dot-status {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* 楼层详情抽屉 */
+    .panel {
+      margin: 12px 12px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
     }
-
-    .drawer-title { font-size: 16px; font-weight: 700; }
-    .drawer-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .panel-title { font-size: 15px; font-weight: 700; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     select.status-sel {
-      background: var(--panel-2);
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
       font-size: 12px;
     }
 
-    .groups {
+    .roster {
       display: grid;
-      gap: 8px;
+      gap: 7px;
       margin: 10px 0;
     }
-
-    .group-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+    .roster-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 11px;
     }
-
-    .group-top {
+    .roster-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: 700;
     }
-
-    .badge {
+    .pill {
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(34, 197, 94, 0.16);
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(34, 197, 94, 0.14);
       color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      border: 1px solid rgba(34, 197, 94, 0.3);
     }
-
-    .group-sub { font-size: 12px; color: var(--muted); }
+    .roster-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     textarea.note {
       width: 100%;
-      min-height: 64px;
+      min-height: 60px;
       resize: vertical;
-      background: #080c15;
+      background: #0c1018;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
       font-size: 12px;
       line-height: 1.5;
       outline: none;
@@ -281,12 +295,12 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 22px;
+      bottom: 20px;
       transform: translateX(-50%) translateY(16px);
       background: #1e293b;
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
       opacity: 0;
@@ -294,247 +308,146 @@
       transition: all 0.2s ease;
       z-index: 60;
     }
-
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-row">
-      <div class="brand"><span class="dot"></span>ATELIER OS</div>
-      <div class="meta">
-        <span id="clock">--:--:--</span>
-        <button class="btn" onclick="resetAll()">重置</button>
-      </div>
+    <div class="brand-wrap">
+      <div class="brand"><i></i>ATELIER TOWER</div>
+      <div class="sub">5 层办公楼 · 每层独立卫生间 · 本地自动保存</div>
     </div>
-    <div class="subbar">
-      <div class="legend">
-        <span><i style="background:#22c55e"></i>进行中</span>
-        <span><i style="background:#f59e0b"></i>卡点兜底</span>
-        <span><i style="background:#38bdf8"></i>待验收</span>
-      </div>
-      <button class="btn btn-accent" onclick="selectRoom('gm')">总经理总控</button>
+    <div class="top-actions">
+      <span class="clock" id="clock">--:--:--</span>
+      <button class="btn btn-brass" onclick="selectUnit('f1')">1F 总控</button>
+      <button class="btn" onclick="resetTower()">重置</button>
     </div>
   </header>
 
-  <section class="stage-wrap">
-    <div class="stage-card">
-      <div class="stage-hint">
-        <span>点房间或小人派工</span>
-        <span id="activeRoomLabel">当前：总经理室</span>
+  <section class="tower-section">
+    <div class="tower-frame">
+      <div class="tower-head">
+        <span>建筑剖面（点楼层办公区或右侧 WC）</span>
+        <span id="selectedLabel">当前：1F 总经理层</span>
       </div>
-
-      <!-- 内置 2.5D 游戏办公室（无需外部图片） -->
-      <svg class="game-map" viewBox="0 0 800 520" role="img" aria-label="2.5D 虚拟办公室">
-        <defs>
-          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
-          </pattern>
-        </defs>
-
-        <!-- 建筑外墙阴影与底座 -->
-        <polygon points="400,26 762,208 400,498 38,208" fill="#04070d" />
-        <polygon points="400,36 748,210 400,484 52,210" fill="#0d1526" stroke="rgba(125,211,252,0.28)" stroke-width="2" />
-        <polygon points="400,48 730,212 400,468 70,212" fill="url(#grid)" />
-
-        <!-- 中央走廊发光线 -->
-        <line x1="230" y1="226" x2="570" y2="226" stroke="rgba(56,189,248,0.2)" stroke-width="2" stroke-dasharray="6 6" />
-        <line x1="400" y1="145" x2="400" y2="380" stroke="rgba(56,189,248,0.2)" stroke-width="2" stroke-dasharray="6 6" />
-
-        <!-- ========== 房间 1：总经理室（北） ========== -->
-        <g class="room" data-room="gm" onclick="selectRoom('gm')">
-          <polygon class="room-floor" points="400,56 565,139 400,222 235,139" fill="#13223b" stroke="#38bdf8" stroke-width="1.8" />
-          <!-- 老板桌 -->
-          <polygon points="358,144 400,123 442,144 400,165" fill="#2a3f66" stroke="#60a5fa" stroke-width="1" />
-          <polygon points="384,132 400,124 416,132 400,140" fill="#38bdf8" class="screen-glow" opacity="0.85" />
-          <!-- 绿植 -->
-          <circle cx="290" cy="140" r="8" fill="#166534" />
-          <circle cx="286" cy="136" r="5" fill="#22c55e" />
-          <circle cx="510" cy="140" r="8" fill="#166534" />
-          <circle cx="514" cy="136" r="5" fill="#22c55e" />
-          <!-- 小人 -->
-          <g class="char">
-            <rect x="392" y="128" width="16" height="14" rx="5" fill="#0284c7" />
-            <circle cx="400" cy="120" r="8" fill="#fde68a" />
-            <circle cx="397" cy="119" r="1.2" fill="#0f172a" />
-            <circle cx="403" cy="119" r="1.2" fill="#0f172a" />
-          </g>
-          <!-- 房间铭牌 -->
-          <rect x="336" y="72" width="128" height="24" rx="12" fill="rgba(7,11,20,0.86)" stroke="#38bdf8" stroke-width="1.2" />
-          <text x="400" y="88" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">总经理室 · GM</text>
-          <circle id="dot-gm" cx="452" cy="84" r="4.5" fill="#22c55e" />
-        </g>
-
-        <!-- ========== 房间 2：网页区（西） ========== -->
-        <g class="room" data-room="web" onclick="selectRoom('web')">
-          <polygon class="room-floor" points="228,150 388,230 228,310 68,230" fill="#11293a" stroke="#38bdf8" stroke-width="1.6" />
-          <!-- 办公桌 x2 -->
-          <polygon points="150,224 192,203 226,220 184,241" fill="#1e4058" />
-          <rect x="174" y="206" width="16" height="8" rx="2" fill="#38bdf8" class="screen-glow" />
-          <polygon points="236,244 278,223 312,240 270,261" fill="#1e4058" />
-          <rect x="260" y="226" width="16" height="8" rx="2" fill="#34d399" class="screen-glow" />
-          <!-- 小人 x2 -->
-          <g class="char" style="animation-delay:0.4s">
-            <rect x="180" y="196" width="12" height="11" rx="4" fill="#0ea5e9" />
-            <circle cx="186" cy="189" r="6.5" fill="#fde68a" />
-          </g>
-          <g class="char" style="animation-delay:0.8s">
-            <rect x="266" y="216" width="12" height="11" rx="4" fill="#10b981" />
-            <circle cx="272" cy="209" r="6.5" fill="#fed7aa" />
-          </g>
-          <!-- 房间铭牌 -->
-          <rect x="174" y="162" width="108" height="24" rx="12" fill="rgba(7,11,20,0.86)" stroke="#38bdf8" stroke-width="1.2" />
-          <text x="228" y="178" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">1. 网页区</text>
-          <circle id="dot-web" cx="270" cy="174" r="4.5" fill="#22c55e" />
-        </g>
-
-        <!-- ========== 房间 3：视频区（东） ========== -->
-        <g class="room" data-room="video" onclick="selectRoom('video')">
-          <polygon class="room-floor" points="572,150 732,230 572,310 412,230" fill="#23193b" stroke="#c084fc" stroke-width="1.6" />
-          <!-- 剪辑台 & 灯光 -->
-          <polygon points="494,224 536,203 570,220 528,241" fill="#3a2861" />
-          <rect x="518" y="206" width="18" height="8" rx="2" fill="#e879f9" class="screen-glow" />
-          <polygon points="580,244 622,223 656,240 614,261" fill="#3a2861" />
-          <rect x="604" y="226" width="18" height="8" rx="2" fill="#fbbf24" class="screen-glow" />
-          <!-- 小人 x2 -->
-          <g class="char" style="animation-delay:0.2s">
-            <rect x="524" y="196" width="12" height="11" rx="4" fill="#a855f7" />
-            <circle cx="530" cy="189" r="6.5" fill="#fde68a" />
-          </g>
-          <g class="char" style="animation-delay:0.9s">
-            <rect x="610" y="216" width="12" height="11" rx="4" fill="#f59e0b" />
-            <circle cx="616" cy="209" r="6.5" fill="#fecaca" />
-          </g>
-          <!-- 房间铭牌 -->
-          <rect x="518" y="162" width="108" height="24" rx="12" fill="rgba(7,11,20,0.86)" stroke="#c084fc" stroke-width="1.2" />
-          <text x="572" y="178" text-anchor="middle" fill="#f3e8ff" font-size="12" font-weight="700">2. 视频区</text>
-          <circle id="dot-video" cx="614" cy="174" r="4.5" fill="#22c55e" />
-        </g>
-
-        <!-- ========== 房间 4：App 区（南） ========== -->
-        <g class="room" data-room="app" onclick="selectRoom('app')">
-          <polygon class="room-floor" points="400,246 564,328 400,410 236,328" fill="#102b2a" stroke="#2dd4bf" stroke-width="1.6" />
-          <!-- 开发桌 x2 -->
-          <polygon points="324,322 366,301 400,318 358,339" fill="#1a4745" />
-          <rect x="348" y="304" width="16" height="8" rx="2" fill="#2dd4bf" class="screen-glow" />
-          <polygon points="410,340 452,319 486,336 444,357" fill="#1a4745" />
-          <rect x="434" y="322" width="16" height="8" rx="2" fill="#38bdf8" class="screen-glow" />
-          <!-- 绿植 -->
-          <circle cx="400" cy="382" r="7" fill="#166534" />
-          <circle cx="404" cy="378" r="4.5" fill="#22c55e" />
-          <!-- 小人 x2 -->
-          <g class="char" style="animation-delay:0.5s">
-            <rect x="354" y="294" width="12" height="11" rx="4" fill="#14b8a6" />
-            <circle cx="360" cy="287" r="6.5" fill="#fde68a" />
-          </g>
-          <g class="char" style="animation-delay:1.1s">
-            <rect x="440" y="312" width="12" height="11" rx="4" fill="#0ea5e9" />
-            <circle cx="446" cy="305" r="6.5" fill="#fed7aa" />
-          </g>
-          <!-- 房间铭牌 -->
-          <rect x="344" y="256" width="112" height="24" rx="12" fill="rgba(7,11,20,0.86)" stroke="#2dd4bf" stroke-width="1.2" />
-          <text x="400" y="272" text-anchor="middle" fill="#ccfbf1" font-size="12" font-weight="700">3. App 区</text>
-          <circle id="dot-app" cx="444" cy="268" r="4.5" fill="#38bdf8" />
-        </g>
-      </svg>
+      <div class="floors" id="floors"></div>
     </div>
   </section>
 
-  <nav class="quick-tabs">
-    <button class="qtab" data-tab="gm" onclick="selectRoom('gm')">总经理</button>
-    <button class="qtab" data-tab="web" onclick="selectRoom('web')">网页</button>
-    <button class="qtab" data-tab="video" onclick="selectRoom('video')">视频</button>
-    <button class="qtab" data-tab="app" onclick="selectRoom('app')">App</button>
-  </nav>
-
-  <section class="drawer" id="drawer"></section>
+  <section class="panel" id="panel"></section>
 
   <div class="toast" id="toast">已复制</div>
 
   <script>
-    const STORAGE_KEY = "atelier_game_state_v2";
+    const STORAGE_KEY = "atelier_tower_v1";
 
-    const DEFAULT_ROOMS = {
-      gm: {
-        title: "总经理室 · 全局总控",
-        role: "L1 项目总经理（统筹 3 个项目、定优先级、审最终方案）",
+    const DEFAULT_FLOORS = [
+      {
+        id: "f1",
+        no: "1F",
+        label: "总控层",
+        name: "总经理层",
         status: "进行中",
-        note: "统筹网页、视频、App 三线排期，跨组卡点直接找对应组长兜底。",
-        groups: [
-          { lead: "@网页项目经理", emp: "负责 Web 进度与验收" },
-          { lead: "@视频项目经理", emp: "负责 Video 排期与复盘" },
-          { lead: "@App项目经理", emp: "负责 App 版本与发版" }
+        summary: "GM 办公室 · 跨项目排期与终审",
+        note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
+        roles: [
+          { lead: "@项目总经理", tag: "拍板", desc: "定优先级、审最终交付、调配跨层资源" },
+          { lead: "@网页PM / @视频PM / @AppPM", tag: "汇报", desc: "每日同步各层里程碑与风险" }
         ],
-        cmdPrimary: "请以【项目总经理】身份统筹网页、视频、App 三个项目，输出跨项目排期与派工指令。",
-        cmdLead: "请汇总当前三个项目的卡点，并指定对应组长给出兜底方案。"
+        cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
+        cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
+        wc: { name: "1F 卫生间", status: "空闲", note: "访客与高管层洗手间，保洁正常。" }
       },
-      web: {
-        title: "1. 网页区 · Web",
-        role: "L2 @网页项目经理",
+      {
+        id: "f2",
+        no: "2F",
+        label: "项目一",
+        name: "网页项目层",
         status: "进行中",
-        note: "当前重点：落地页结构与表单提交联调。",
-        groups: [
-          { lead: "@体验与前端组长", emp: "UI与文案员工 · 交互与动效员工" },
-          { lead: "@后端与上线组长", emp: "数据与接口员工 · 部署与检查员工" }
+        summary: "前端组长（兜底）· 后端组长（兜底）· 员工工位",
+        note: "当前重点：落地页结构、交互动效与表单联调。",
+        roles: [
+          { lead: "@体验与前端组长", tag: "兜底", desc: "UI/文案员工 · 交互与动效员工" },
+          { lead: "@后端与上线组长", tag: "兜底", desc: "数据与接口员工 · 部署与检查员工" }
         ],
-        cmdPrimary: "@网页项目经理 请按当前状态拆解任务并派给两位组长。",
-        cmdLead: "@体验与前端组长、@后端与上线组长 针对当前卡点直接给出兜底解决方案与代码。"
+        cmdPrimary: "@网页项目经理 请按 2F 当前状态拆解任务并派给两位组长。",
+        cmdLead: "@体验与前端组长、@后端与上线组长 针对 2F 卡点直接给出兜底代码与方案。",
+        wc: { name: "2F 卫生间", status: "空闲", note: "网页层独立洗手间。" }
       },
-      video: {
-        title: "2. 视频区 · Video",
-        role: "L2 @视频项目经理",
+      {
+        id: "f3",
+        no: "3F",
+        label: "项目二",
+        name: "视频项目层",
         status: "进行中",
-        note: "当前重点：3 秒钩子脚本 + 竖屏分镜表。",
-        groups: [
-          { lead: "@内容策划组长", emp: "脚本员工 · 标题封面员工" },
-          { lead: "@制作与发布组长", emp: "分镜画面员工 · 字幕发布员工" }
+        summary: "策划组长（兜底）· 制作组长（兜底）· 员工工位",
+        note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
+        roles: [
+          { lead: "@内容策划组长", tag: "兜底", desc: "脚本员工 · 标题封面员工" },
+          { lead: "@制作与发布组长", tag: "兜底", desc: "分镜画面员工 · 字幕发布员工" }
         ],
-        cmdPrimary: "@视频项目经理 请按当前状态拆解任务并派给两位组长。",
-        cmdLead: "@内容策划组长、@制作与发布组长 针对当前卡点直接给出可替换脚本/分镜兜底方案。"
+        cmdPrimary: "@视频项目经理 请按 3F 当前状态拆解任务并派给两位组长。",
+        cmdLead: "@内容策划组长、@制作与发布组长 针对 3F 卡点直接给出可替换脚本/分镜兜底。",
+        wc: { name: "3F 卫生间", status: "空闲", note: "视频层独立洗手间。" }
       },
-      app: {
-        title: "3. App 区 · Android",
-        role: "L2 @App项目经理",
+      {
+        id: "f4",
+        no: "4F",
+        label: "项目三",
+        name: "App 项目层",
         status: "待验收",
-        note: "当前重点：Android 布局适配与异常兜底提示。",
-        groups: [
-          { lead: "@产品与界面组长", emp: "流程与文案员工 · 界面布局员工" },
-          { lead: "@开发与测试组长", emp: "代码实现员工 · 测试与排错员工" }
+        summary: "产品组长（兜底）· 开发组长（兜底）· 员工工位",
+        note: "当前重点：Android 布局适配、异常提示与发版检查。",
+        roles: [
+          { lead: "@产品与界面组长", tag: "兜底", desc: "流程与文案员工 · 界面布局员工" },
+          { lead: "@开发与测试组长", tag: "兜底", desc: "代码实现员工 · 测试与排错员工" }
         ],
-        cmdPrimary: "@App项目经理 请按当前状态拆解任务并派给两位组长。",
-        cmdLead: "@产品与界面组长、@开发与测试组长 针对当前卡点直接给出修复代码与验证步骤。"
+        cmdPrimary: "@App项目经理 请按 4F 当前状态拆解任务并派给两位组长。",
+        cmdLead: "@产品与界面组长、@开发与测试组长 针对 4F 卡点直接给出修复代码与验证步骤。",
+        wc: { name: "4F 卫生间", status: "空闲", note: "App 层独立洗手间。" }
+      },
+      {
+        id: "f5",
+        no: "5F",
+        label: "休息间",
+        name: "休息与茶水层",
+        status: "进行中",
+        summary: "咖啡吧 · 复盘沙发 · 露台放空",
+        note: "高强度改稿后上 5F 整理思路，写下复盘结论再回业务层。",
+        roles: [
+          { lead: "@值班复盘官", tag: "校准", desc: "整理当天错题本、复用模板、沉淀 SOP" },
+          { lead: "@能量补给区", tag: "休整", desc: "短休息 10 分钟，避免无效返工" }
+        ],
+        cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
+        cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
+        wc: { name: "5F 卫生间", status: "空闲", note: "休息层独立洗手间。" }
       }
-    };
+    ];
 
-    const STATUS_COLOR = {
+    const STATUS_COLORS = {
       "进行中": "#22c55e",
       "卡点兜底": "#f59e0b",
       "待验收": "#38bdf8",
-      "已完成": "#a78bfa"
+      "已完成": "#a78bfa",
+      "空闲": "#22c55e",
+      "占用中": "#f59e0b",
+      "清洁中": "#38bdf8"
     };
 
-    function loadRooms() {
+    function loadFloors() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_ROOMS);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_FLOORS);
       } catch {
-        return structuredClone(DEFAULT_ROOMS);
+        return structuredClone(DEFAULT_FLOORS);
       }
     }
 
-    let rooms = loadRooms();
-    let currentRoom = "gm";
+    let floors = loadFloors();
+    let selected = { floorId: "f1", isWc: false };
 
-    function saveRooms() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(rooms));
-      syncDots();
-    }
-
-    function syncDots() {
-      Object.keys(rooms).forEach(key => {
-        const dot = document.getElementById(`dot-${key}`);
-        if (dot) dot.setAttribute("fill", STATUS_COLOR[rooms[key].status] || "#22c55e");
-      });
+    function saveFloors() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
     }
 
     function showToast(msg) {
@@ -542,10 +455,10 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 1600);
+      window._t = setTimeout(() => el.classList.remove("show"), 1500);
     }
 
-    async function copyText(text, label = "已复制口令") {
+    async function copyText(text, label = "已复制") {
       try {
         await navigator.clipboard.writeText(text);
       } catch {
@@ -559,84 +472,146 @@
       showToast(label);
     }
 
-    function selectRoom(key) {
-      currentRoom = key;
-      document.querySelectorAll(".room").forEach(el => {
-        el.classList.toggle("room-active", el.dataset.room === key);
+    function renderFloors() {
+      const box = document.getElementById("floors");
+      box.innerHTML = "";
+
+      floors.forEach(f => {
+        const isFloorSel = selected.floorId === f.id && !selected.isWc;
+        const isWcSel = selected.floorId === f.id && selected.isWc;
+        const color = STATUS_COLORS[f.status] || "#22c55e";
+        const wcColor = STATUS_COLORS[f.wc.status] || "#22c55e";
+
+        const row = document.createElement("div");
+        row.className = `floor ${isFloorSel ? "is-selected" : ""}`;
+        row.innerHTML = `
+          <div class="floor-no">
+            <strong>${f.no}</strong>
+            <span>${f.label}</span>
+          </div>
+          <div class="floor-rooms">
+            <button class="room-btn" onclick="selectUnit('${f.id}', false)">
+              <div class="room-top">
+                <span class="room-name"><i class="dot-status" style="background:${color}"></i>${f.name}</span>
+                <span class="room-tag">${f.status}</span>
+              </div>
+              <div class="room-meta">${f.summary}</div>
+            </button>
+            <button class="wc-btn ${isWcSel ? "is-selected" : ""}" onclick="selectUnit('${f.id}', true)" title="${f.wc.name}">
+              <span class="wc-icon">WC</span>
+              <span><i class="dot-status" style="background:${wcColor};margin-right:0"></i></span>
+            </button>
+          </div>
+        `;
+        box.appendChild(row);
       });
-      document.querySelectorAll(".qtab").forEach(el => {
-        el.classList.toggle("active", el.dataset.tab === key);
-      });
-      document.getElementById("activeRoomLabel").textContent = `当前：${rooms[key].title}`;
-      renderDrawer();
     }
 
-    function renderDrawer() {
-      const r = rooms[currentRoom];
-      const drawer = document.getElementById("drawer");
-      drawer.innerHTML = `
-        <div class="drawer-head">
-          <div>
-            <div class="drawer-title">${r.title}</div>
-            <div class="drawer-role">${r.role}</div>
+    function selectUnit(floorId, isWc = false) {
+      selected = { floorId, isWc };
+      const f = floors.find(x => x.id === floorId);
+      document.getElementById("selectedLabel").textContent =
+        `当前：${f.no} ${isWc ? f.wc.name : f.name}`;
+      renderFloors();
+      renderPanel();
+    }
+
+    function renderPanel() {
+      const f = floors.find(x => x.id === selected.floorId);
+      const panel = document.getElementById("panel");
+
+      if (selected.isWc) {
+        const wcStatuses = ["空闲", "占用中", "清洁中"];
+        panel.innerHTML = `
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">${f.wc.name}</div>
+              <div class="panel-sub">${f.no} ${f.name} 配套设施 · 仅作状态记录</div>
+            </div>
+            <select class="status-sel" id="wcStatus">
+              ${wcStatuses.map(s => `<option value="${s}" ${f.wc.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
           </div>
-          <select class="status-sel" id="roomStatus">
-            ${Object.keys(STATUS_COLOR).map(s =>
-              `<option value="${s}" ${r.status === s ? "selected" : ""}>${s}</option>`
-            ).join("")}
+          <textarea class="note" id="wcNote" placeholder="记录卫生间状态或补给备注...">${f.wc.note}</textarea>
+          <div class="actions">
+            <button class="btn" onclick="selectUnit('${f.id}', false)">返回 ${f.no} 办公区</button>
+          </div>
+        `;
+        document.getElementById("wcStatus").addEventListener("change", e => {
+          f.wc.status = e.target.value;
+          saveFloors();
+          renderFloors();
+          showToast(`${f.wc.name} 已更新`);
+        });
+        document.getElementById("wcNote").addEventListener("input", e => {
+          f.wc.note = e.target.value;
+          saveFloors();
+        });
+        return;
+      }
+
+      const floorStatuses = ["进行中", "卡点兜底", "待验收", "已完成"];
+      panel.innerHTML = `
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">${f.no} · ${f.name}</div>
+            <div class="panel-sub">${f.summary}</div>
+          </div>
+          <select class="status-sel" id="floorStatus">
+            ${floorStatuses.map(s => `<option value="${s}" ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}
           </select>
         </div>
-        <div class="groups">
-          ${r.groups.map(g => `
-            <div class="group-item">
-              <div class="group-top">
-                <span>${g.lead}</span>
-                <span class="badge">${currentRoom === "gm" ? "统筹" : "兜底"}</span>
+        <div class="roster">
+          ${f.roles.map(r => `
+            <div class="roster-card">
+              <div class="roster-top">
+                <span>${r.lead}</span>
+                <span class="pill">${r.tag}</span>
               </div>
-              <div class="group-sub">${g.emp}</div>
+              <div class="roster-sub">${r.desc}</div>
             </div>
           `).join("")}
         </div>
-        <textarea class="note" id="roomNote" placeholder="记录当前任务或卡点...">${r.note}</textarea>
+        <textarea class="note" id="floorNote" placeholder="记录本层重点任务或卡点...">${f.note}</textarea>
         <div class="actions">
-          <button class="btn btn-accent" id="copyPrimary">复制派工口令</button>
+          <button class="btn btn-brass" id="copyPrimary">复制派工口令</button>
           <button class="btn" id="copyLead">复制兜底口令</button>
         </div>
       `;
 
-      document.getElementById("roomStatus").addEventListener("change", e => {
-        r.status = e.target.value;
-        saveRooms();
-        showToast(`${r.title} 状态已更新`);
+      document.getElementById("floorStatus").addEventListener("change", e => {
+        f.status = e.target.value;
+        saveFloors();
+        renderFloors();
+        showToast(`${f.no} 状态已更新`);
       });
 
-      document.getElementById("roomNote").addEventListener("input", e => {
-        r.note = e.target.value;
-        saveRooms();
+      document.getElementById("floorNote").addEventListener("input", e => {
+        f.note = e.target.value;
+        saveFloors();
       });
 
       document.getElementById("copyPrimary").addEventListener("click", () => {
-        copyText(`${r.cmdPrimary}\n当前备注：${r.note}`, "已复制派工口令");
+        copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`);
       });
 
       document.getElementById("copyLead").addEventListener("click", () => {
-        copyText(`${r.cmdLead}\n当前备注：${r.note}`, "已复制兜底口令");
+        copyText(`${f.cmdLead}\n当前备注：${f.note}`, `已复制 ${f.no} 兜底口令`);
       });
     }
 
-    function resetAll() {
-      rooms = structuredClone(DEFAULT_ROOMS);
-      saveRooms();
-      selectRoom(currentRoom);
-      showToast("已恢复默认游戏地图");
+    function resetTower() {
+      floors = structuredClone(DEFAULT_FLOORS);
+      saveFloors();
+      selectUnit(selected.floorId, selected.isWc);
+      showToast("已恢复 5 层大楼默认状态");
     }
 
     function tick() {
       document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 8);
     }
 
-    syncDots();
-    selectRoom("gm");
+    selectUnit("f1", false);
     tick();
     setInterval(tick, 1000);
   </script>
