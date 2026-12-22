@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070a10" />
-  <title>ATELIER TOWER · 五层办公大楼</title>
+  <title>ATELIER TOWER · 3D 五层办公大楼</title>
   <style>
     :root {
       --bg: #070a10;
@@ -25,14 +25,13 @@
       margin: 0;
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.1), transparent 45%),
-        linear-gradient(180deg, #060911 0%, #0b1019 55%, #070a10 100%);
+        radial-gradient(circle at 50% 0%, rgba(214, 179, 112, 0.11), transparent 46%),
+        linear-gradient(180deg, #060911 0%, #0b1019 58%, #070a10 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
       padding-bottom: 36px;
     }
 
-    /* 顶部状态栏（防换行） */
     .topbar {
       position: sticky;
       top: 0;
@@ -105,8 +104,12 @@
       border-color: rgba(214, 179, 112, 0.45);
       color: #f3dfb0;
     }
+    .btn.is-on {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
 
-    /* 大楼容器 */
     .tower-wrap {
       padding: 10px 10px 0;
       max-width: 560px;
@@ -120,6 +123,11 @@
       font-size: 11px;
       color: var(--muted);
       padding: 0 4px 6px;
+      gap: 8px;
+    }
+
+    .stage-3d {
+      perspective: 1100px;
     }
 
     .building-svg {
@@ -127,26 +135,29 @@
       height: auto;
       display: block;
       user-select: none;
-      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.6));
+      transform-style: preserve-3d;
+      transform: rotateX(0deg) rotateY(0deg) scale(1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.62));
     }
 
-    .hit-zone {
-      cursor: pointer;
-      transition: opacity 0.2s ease;
+    .stage-3d.is-3d .building-svg {
+      transform: rotateX(7deg) rotateY(-9deg) scale(0.985);
+      filter: drop-shadow(12px 26px 42px rgba(0, 0, 0, 0.72));
     }
-    .hit-zone:active { opacity: 0.78; }
+
+    .hit-zone { cursor: pointer; }
+    .hit-zone:active { opacity: 0.82; }
 
     .floor-highlight {
-      fill: rgba(214, 179, 112, 0.08);
+      fill: rgba(214, 179, 112, 0.09);
       stroke: #d6b370;
-      stroke-width: 2;
+      stroke-width: 2.2;
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
     }
-    .floor-group.active .floor-highlight {
-      opacity: 1;
-    }
+    .floor-group.active .floor-highlight { opacity: 1; }
 
     .wc-highlight {
       fill: rgba(56, 189, 248, 0.14);
@@ -156,15 +167,24 @@
       transition: opacity 0.2s ease;
       pointer-events: none;
     }
-    .wc-group.active .wc-highlight {
-      opacity: 1;
-    }
+    .wc-group.active .wc-highlight { opacity: 1; }
 
     #elevatorCab {
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* 详情抽屉 */
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.6px); }
+    }
+    .staff-breath {
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+    .staff-breath-slow {
+      animation: breathe 3.6s ease-in-out infinite;
+    }
+
+    .panel-outer { padding: 0 10px; }
     .panel {
       margin: 12px auto 0;
       max-width: 540px;
@@ -173,7 +193,6 @@
       border-radius: 16px;
       padding: 14px;
     }
-    .panel-outer { padding: 0 10px; }
 
     .panel-head {
       display: flex;
@@ -266,12 +285,13 @@
 <body>
   <header class="topbar">
     <div class="brand-wrap">
-      <div class="brand"><i></i>ATELIER TOWER</div>
-      <div class="sub">5层办公大楼 · 电梯直达 · 独立WC</div>
+      <div class="brand"><i></i>ATELIER TOWER 3D</div>
+      <div class="sub">5F 总经理 · 1F 茶水间 · 每层独立 WC</div>
     </div>
     <div class="top-actions">
       <span class="clock" id="clock">--:--:--</span>
-      <button class="btn btn-brass" onclick="selectUnit('f1', false)">1F总控</button>
+      <button class="btn is-on" id="btn3d" onclick="toggle3D()">3D视角</button>
+      <button class="btn btn-brass" onclick="selectUnit('f5', false)">5F GM</button>
       <button class="btn" onclick="resetTower()">重置</button>
     </div>
   </header>
@@ -279,255 +299,298 @@
   <section class="tower-wrap">
     <div class="tower-hint">
       <span>点楼层办公区 / 右侧 WC</span>
-      <span id="selectedLabel">当前：1F 总经理层</span>
+      <span id="selectedLabel">当前：5F 总经理层</span>
     </div>
 
-    <!-- 真正的 5 层办公大楼建筑剖面 -->
-    <svg class="building-svg" viewBox="0 0 420 675" role="img" aria-label="ATELIER TOWER 五层办公大楼">
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0b1324" />
-          <stop offset="100%" stop-color="#0f172a" />
-        </linearGradient>
-        <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#1c2433" />
-          <stop offset="50%" stop-color="#141a26" />
-          <stop offset="100%" stop-color="#1b2230" />
-        </linearGradient>
-        <linearGradient id="glassTint" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="rgba(56,189,248,0.12)" />
-          <stop offset="100%" stop-color="rgba(15,23,42,0.04)" />
-        </linearGradient>
-      </defs>
+    <div class="stage-3d is-3d" id="stage3d">
+      <svg class="building-svg" viewBox="0 0 436 680" role="img" aria-label="ATELIER TOWER 3D 五层办公大楼">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#091120" />
+            <stop offset="100%" stop-color="#0e1628" />
+          </linearGradient>
+          <linearGradient id="sideWall" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#27344b" />
+            <stop offset="100%" stop-color="#141c2b" />
+          </linearGradient>
+          <linearGradient id="roofSlab" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </linearGradient>
+          <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.11)" />
+            <stop offset="45%" stop-color="rgba(56,189,248,0.03)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0.0)" />
+          </linearGradient>
+          <linearGradient id="slabDepth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </linearGradient>
+        </defs>
 
-      <!-- 夜空背景 -->
-      <rect x="0" y="0" width="420" height="675" rx="16" fill="url(#skyGrad)" />
-      <circle cx="52" cy="36" r="1.2" fill="#94a3b8" opacity="0.6" />
-      <circle cx="372" cy="28" r="1.4" fill="#cbd5e1" opacity="0.5" />
-      <circle cx="348" cy="60" r="1" fill="#94a3b8" opacity="0.4" />
-      <circle cx="38" cy="78" r="1" fill="#94a3b8" opacity="0.45" />
+        <!-- 背景与星点 -->
+        <rect x="0" y="0" width="436" height="680" rx="18" fill="url(#skyGrad)" />
+        <circle cx="42" cy="36" r="1.2" fill="#94a3b8" opacity="0.55" />
+        <circle cx="394" cy="28" r="1.3" fill="#cbd5e1" opacity="0.45" />
+        <circle cx="36" cy="112" r="1" fill="#94a3b8" opacity="0.4" />
 
-      <!-- 远景楼影 -->
-      <rect x="8" y="420" width="26" height="218" fill="#090e18" />
-      <rect x="388" y="380" width="24" height="258" fill="#090e18" />
+        <!-- 3D 右侧进深立面（体量感） -->
+        <polygon points="396,74 416,62 416,622 396,640" fill="url(#sideWall)" stroke="#334155" stroke-width="1" />
+        <polygon points="28,68 48,54 416,54 396,68" fill="url(#roofSlab)" stroke="#475569" stroke-width="1" />
 
-      <!-- 天台与招牌 -->
-      <rect x="116" y="18" width="188" height="28" rx="4" fill="#0d131f" stroke="#d6b370" stroke-width="1.2" />
-      <text x="210" y="36" text-anchor="middle" fill="#f3dfb0" font-size="13" font-weight="800" letter-spacing="2.2">ATELIER TOWER</text>
-      <!-- 天台护栏与设备 -->
-      <line x1="28" y1="68" x2="392" y2="68" stroke="#475569" stroke-width="1.5" />
-      <rect x="52" y="54" width="28" height="14" rx="2" fill="#1e293b" stroke="#334155" />
-      <rect x="330" y="56" width="22" height="12" rx="2" fill="#1e293b" stroke="#334155" />
-      <circle cx="366" cy="59" r="7" fill="#14532d" />
-      <circle cx="372" cy="61" r="5" fill="#166534" />
+        <!-- 天台招牌 -->
+        <rect x="116" y="16" width="196" height="28" rx="5" fill="#0d131f" stroke="#d6b370" stroke-width="1.3" />
+        <text x="214" y="34" text-anchor="middle" fill="#f3dfb0" font-size="12.5" font-weight="800" letter-spacing="2.2">ATELIER TOWER</text>
 
-      <!-- 大楼主体外壳 -->
-      <rect x="26" y="68" width="368" height="572" rx="4" fill="url(#wallGrad)" stroke="#3b475e" stroke-width="3" />
+        <!-- 天台设备 -->
+        <rect x="52" y="54" width="30" height="14" rx="2" fill="#1e293b" stroke="#475569" />
+        <rect x="336" y="55" width="24" height="13" rx="2" fill="#1e293b" stroke="#475569" />
+        <circle cx="372" cy="59" r="7" fill="#14532d" />
+        <circle cx="378" cy="61" r="5" fill="#166534" />
 
-      <!-- 左侧垂直电梯井 -->
-      <rect x="34" y="76" width="44" height="552" fill="#0a0e17" stroke="#283347" stroke-width="1.5" />
-      <line x1="56" y1="76" x2="56" y2="628" stroke="#1e293b" stroke-width="1" stroke-dasharray="5 5" />
-      <!-- 可移动玻璃电梯轿厢（默认在 1F: y=532） -->
-      <g id="elevatorCab" transform="translate(0, 440)">
-        <rect x="39" y="88" width="34" height="88" rx="3" fill="rgba(214,179,112,0.18)" stroke="#d6b370" stroke-width="1.5" />
-        <line x1="56" y1="88" x2="56" y2="176" stroke="rgba(214,179,112,0.45)" stroke-width="1" />
-        <rect x="47" y="92" width="18" height="6" rx="2" fill="#f3dfb0" opacity="0.85" />
-      </g>
+        <!-- 大楼正面外壳 -->
+        <rect x="26" y="68" width="370" height="572" rx="4" fill="#131926" stroke="#3b475e" stroke-width="2.5" />
 
-      <!-- 楼层楼板线（每层高 110px） -->
-      <rect x="26" y="186" width="368" height="8" fill="#2c374c" />
-      <rect x="26" y="296" width="368" height="8" fill="#2c374c" />
-      <rect x="26" y="406" width="368" height="8" fill="#2c374c" />
-      <rect x="26" y="516" width="368" height="8" fill="#2c374c" />
-      <rect x="26" y="626" width="368" height="12" fill="#242e40" />
+        <!-- 左侧玻璃电梯井 -->
+        <rect x="34" y="76" width="44" height="552" fill="#090d16" stroke="#283347" stroke-width="1.5" />
+        <line x1="56" y1="76" x2="56" y2="628" stroke="#1e293b" stroke-width="1" stroke-dasharray="5 5" />
+        <g id="elevatorCab" transform="translate(0, 0)">
+          <rect x="39" y="88" width="34" height="88" rx="3" fill="rgba(214,179,112,0.2)" stroke="#d6b370" stroke-width="1.5" />
+          <line x1="56" y1="88" x2="56" y2="176" stroke="rgba(214,179,112,0.5)" stroke-width="1" />
+          <rect x="46" y="92" width="20" height="6" rx="2" fill="#f3dfb0" opacity="0.9" />
+        </g>
 
-      <!-- ==================== 5F 休息与茶水层 (y=76..186) ==================== -->
-      <g class="floor-group" id="fg-f5">
-        <rect x="82" y="78" width="234" height="106" fill="#18202c" />
-        <rect x="82" y="78" width="234" height="106" fill="url(#glassTint)" />
-        <!-- 吊灯 -->
-        <line x1="145" y1="78" x2="145" y2="100" stroke="#64748b" />
-        <circle cx="145" cy="103" r="5" fill="#fde68a" opacity="0.85" />
-        <line x1="238" y1="78" x2="238" y2="100" stroke="#64748b" />
-        <circle cx="238" cy="103" r="5" fill="#fde68a" opacity="0.85" />
-        <!-- 咖啡吧台 -->
-        <rect x="96" y="148" width="66" height="36" rx="2" fill="#3b2f26" stroke="#785e47" />
-        <rect x="108" y="136" width="14" height="12" rx="1" fill="#475569" />
-        <rect x="132" y="142" width="6" height="6" fill="#cbd5e1" />
-        <!-- 沙发与茶几 -->
-        <rect x="196" y="150" width="76" height="34" rx="5" fill="#2b3d54" stroke="#476080" />
-        <rect x="202" y="144" width="64" height="10" rx="3" fill="#384f6b" />
-        <rect x="218" y="168" width="32" height="16" rx="2" fill="#334155" />
-        <!-- 绿植 -->
-        <rect x="288" y="166" width="14" height="18" rx="2" fill="#475569" />
-        <circle cx="295" cy="156" r="10" fill="#166534" />
-        <!-- 标签 -->
-        <rect x="90" y="84" width="108" height="22" rx="4" fill="rgba(7,10,16,0.82)" stroke="rgba(255,255,255,0.14)" />
-        <text x="98" y="99" fill="#e2e8f0" font-size="11" font-weight="700">5F · 休息与茶水</text>
-        <circle id="dot-f5" cx="302" cy="95" r="5" fill="#22c55e" />
-        <rect class="floor-highlight" x="82" y="78" width="234" height="106" />
-        <rect class="hit-zone" x="82" y="78" width="234" height="106" fill="transparent" onclick="selectUnit('f5', false)" />
-      </g>
-      <g class="wc-group" id="wg-f5">
-        <rect x="318" y="78" width="68" height="106" fill="#101926" stroke="#263349" />
-        <rect x="328" y="152" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-        <rect x="356" y="146" width="20" height="32" rx="2" fill="#334155" />
-        <rect x="358" y="114" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-        <text x="352" y="97" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-        <circle id="wcdot-f5" cx="352" cy="106" r="3.5" fill="#22c55e" />
-        <rect class="wc-highlight" x="318" y="78" width="68" height="106" />
-        <rect class="hit-zone" x="318" y="78" width="68" height="106" fill="transparent" onclick="selectUnit('f5', true)" />
-      </g>
+        <!-- 3D 楼板层 -->
+        <rect x="26" y="186" width="370" height="8" fill="url(#slabDepth)" />
+        <rect x="26" y="296" width="370" height="8" fill="url(#slabDepth)" />
+        <rect x="26" y="406" width="370" height="8" fill="url(#slabDepth)" />
+        <rect x="26" y="516" width="370" height="8" fill="url(#slabDepth)" />
+        <rect x="26" y="626" width="370" height="14" fill="#242e40" />
 
-      <!-- ==================== 4F App 项目层 (y=194..296) ==================== -->
-      <g class="floor-group" id="fg-f4">
-        <rect x="82" y="194" width="234" height="102" fill="#132028" />
-        <rect x="82" y="194" width="234" height="102" fill="url(#glassTint)" />
-        <!-- 白板 -->
-        <rect x="94" y="218" width="44" height="28" rx="2" fill="#1e293b" stroke="#475569" />
-        <line x1="100" y1="227" x2="128" y2="227" stroke="#38bdf8" stroke-width="2" />
-        <line x1="100" y1="235" x2="120" y2="235" stroke="#22c55e" stroke-width="2" />
-        <!-- 组长 & 员工工位 -->
-        <rect x="98" y="266" width="58" height="28" rx="2" fill="#243447" />
-        <rect x="110" y="248" width="16" height="12" rx="1" fill="#38bdf8" opacity="0.8" />
-        <rect x="130" y="248" width="16" height="12" rx="1" fill="#2dd4bf" opacity="0.8" />
-        <rect x="172" y="266" width="58" height="28" rx="2" fill="#243447" />
-        <rect x="184" y="248" width="16" height="12" rx="1" fill="#38bdf8" opacity="0.8" />
-        <rect x="204" y="248" width="16" height="12" rx="1" fill="#38bdf8" opacity="0.6" />
-        <rect x="246" y="266" width="58" height="28" rx="2" fill="#243447" />
-        <rect x="262" y="248" width="24" height="12" rx="1" fill="#2dd4bf" opacity="0.85" />
-        <!-- 员工剪影 -->
-        <circle cx="127" cy="264" r="6" fill="#fde68a" />
-        <circle cx="201" cy="264" r="6" fill="#fed7aa" />
-        <circle cx="275" cy="264" r="6" fill="#fde68a" />
-        <!-- 标签 -->
-        <rect x="90" y="200" width="104" height="22" rx="4" fill="rgba(7,10,16,0.82)" stroke="rgba(45,212,191,0.4)" />
-        <text x="98" y="215" fill="#ccfbf1" font-size="11" font-weight="700">4F · App 项目</text>
-        <circle id="dot-f4" cx="302" cy="211" r="5" fill="#38bdf8" />
-        <rect class="floor-highlight" x="82" y="194" width="234" height="102" />
-        <rect class="hit-zone" x="82" y="194" width="234" height="102" fill="transparent" onclick="selectUnit('f4', false)" />
-      </g>
-      <g class="wc-group" id="wg-f4">
-        <rect x="318" y="194" width="68" height="102" fill="#101926" stroke="#263349" />
-        <rect x="328" y="262" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-        <rect x="356" y="256" width="20" height="32" rx="2" fill="#334155" />
-        <rect x="358" y="226" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-        <text x="352" y="213" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-        <circle id="wcdot-f4" cx="352" cy="222" r="3.5" fill="#22c55e" />
-        <rect class="wc-highlight" x="318" y="194" width="68" height="102" />
-        <rect class="hit-zone" x="318" y="194" width="68" height="102" fill="transparent" onclick="selectUnit('f4', true)" />
-      </g>
+        <!-- ==================== 5F 总经理层（原 1F 调换至此） ==================== -->
+        <g class="floor-group" id="fg-f5">
+          <rect x="82" y="78" width="234" height="108" fill="#1a1d26" />
+          <!-- 落地窗竖框 -->
+          <line x1="140" y1="78" x2="140" y2="186" stroke="rgba(255,255,255,0.06)" />
+          <line x1="200" y1="78" x2="200" y2="186" stroke="rgba(255,255,255,0.06)" />
+          <line x1="260" y1="78" x2="260" y2="186" stroke="rgba(255,255,255,0.06)" />
+          <!-- 书架 -->
+          <rect x="90" y="114" width="34" height="70" rx="1" fill="#2c241d" stroke="#6b543d" />
+          <rect x="94" y="122" width="10" height="14" fill="#38bdf8" opacity="0.5" />
+          <rect x="107" y="124" width="12" height="12" fill="#d6b370" opacity="0.6" />
+          <rect x="94" y="148" width="24" height="12" fill="#475569" opacity="0.7" />
+          <!-- 总经理大班台 -->
+          <rect x="150" y="152" width="96" height="32" rx="2" fill="#3d3024" stroke="#d6b370" stroke-width="1" />
+          <rect x="184" y="138" width="28" height="13" rx="1" fill="#38bdf8" opacity="0.85" />
+          <!-- 真实感总经理人物 -->
+          <g class="staff-breath">
+            <path d="M186,154 Q198,142 210,154 L212,166 L184,166 Z" fill="#1e293b" stroke="#d6b370" stroke-width="0.7" />
+            <polygon points="198,151 195,163 201,163" fill="#e2e8f0" />
+            <circle cx="198" cy="136" r="7.5" fill="#f1c29b" />
+            <path d="M190.5,135 Q198,126 205.5,135 Q201,132 190.5,135 Z" fill="#0f172a" />
+            <circle cx="195.5" cy="136" r="1.1" fill="#0f172a" />
+            <circle cx="200.5" cy="136" r="1.1" fill="#0f172a" />
+          </g>
+          <!-- 接待沙发 -->
+          <rect x="264" y="158" width="42" height="26" rx="3" fill="#293548" />
+          <rect x="82" y="78" width="234" height="108" fill="url(#glassSheen)" pointer-events="none" />
+          <!-- 铭牌 -->
+          <rect x="90" y="84" width="110" height="21" rx="4" fill="rgba(7,10,16,0.88)" stroke="#d6b370" stroke-width="1" />
+          <text x="98" y="98" fill="#f3dfb0" font-size="10.5" font-weight="700">5F · 总经理层</text>
+          <circle id="dot-f5" cx="302" cy="95" r="5" fill="#22c55e" />
+          <rect class="floor-highlight" x="82" y="78" width="234" height="108" />
+          <rect class="hit-zone" x="82" y="78" width="234" height="108" fill="transparent" onclick="selectUnit('f5', false)" />
+        </g>
+        <g class="wc-group" id="wg-f5">
+          <rect x="318" y="78" width="70" height="108" fill="#101926" stroke="#263349" />
+          <rect x="329" y="154" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
+          <rect x="358" y="148" width="20" height="32" rx="2" fill="#334155" />
+          <rect x="360" y="116" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
+          <text x="353" y="97" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
+          <circle id="wcdot-f5" cx="353" cy="106" r="3.5" fill="#22c55e" />
+          <rect class="wc-highlight" x="318" y="78" width="70" height="108" />
+          <rect class="hit-zone" x="318" y="78" width="70" height="108" fill="transparent" onclick="selectUnit('f5', true)" />
+        </g>
 
-      <!-- ==================== 3F 视频项目层 (y=304..406) ==================== -->
-      <g class="floor-group" id="fg-f3">
-        <rect x="82" y="304" width="234" height="102" fill="#1a1728" />
-        <rect x="82" y="304" width="234" height="102" fill="url(#glassTint)" />
-        <!-- 剪辑宽屏与摄影灯 -->
-        <rect x="96" y="376" width="84" height="28" rx="2" fill="#2f2745" />
-        <rect x="108" y="354" width="28" height="15" rx="1" fill="#c084fc" opacity="0.85" />
-        <rect x="142" y="354" width="28" height="15" rx="1" fill="#f472b6" opacity="0.75" />
-        <!-- 灯光三脚架 -->
-        <line x1="204" y1="336" x2="196" y2="404" stroke="#64748b" stroke-width="1.5" />
-        <line x1="204" y1="336" x2="212" y2="404" stroke="#64748b" stroke-width="1.5" />
-        <rect x="196" y="328" width="16" height="10" rx="2" fill="#fde68a" opacity="0.85" />
-        <!-- 脚本策划桌 -->
-        <rect x="232" y="376" width="70" height="28" rx="2" fill="#2f2745" />
-        <rect x="252" y="356" width="26" height="13" rx="1" fill="#fbbf24" opacity="0.8" />
-        <circle cx="138" cy="374" r="6" fill="#fde68a" />
-        <circle cx="266" cy="374" r="6" fill="#fecaca" />
-        <!-- 标签 -->
-        <rect x="90" y="310" width="104" height="22" rx="4" fill="rgba(7,10,16,0.82)" stroke="rgba(192,132,252,0.4)" />
-        <text x="98" y="325" fill="#f3e8ff" font-size="11" font-weight="700">3F · 视频项目</text>
-        <circle id="dot-f3" cx="302" cy="321" r="5" fill="#22c55e" />
-        <rect class="floor-highlight" x="82" y="304" width="234" height="102" />
-        <rect class="hit-zone" x="82" y="304" width="234" height="102" fill="transparent" onclick="selectUnit('f3', false)" />
-      </g>
-      <g class="wc-group" id="wg-f3">
-        <rect x="318" y="304" width="68" height="102" fill="#101926" stroke="#263349" />
-        <rect x="328" y="372" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-        <rect x="356" y="366" width="20" height="32" rx="2" fill="#334155" />
-        <rect x="358" y="336" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-        <text x="352" y="323" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-        <circle id="wcdot-f3" cx="352" cy="332" r="3.5" fill="#22c55e" />
-        <rect class="wc-highlight" x="318" y="304" width="68" height="102" />
-        <rect class="hit-zone" x="318" y="304" width="68" height="102" fill="transparent" onclick="selectUnit('f3', true)" />
-      </g>
+        <!-- ==================== 4F App 项目层 ==================== -->
+        <g class="floor-group" id="fg-f4">
+          <rect x="82" y="194" width="234" height="102" fill="#132028" />
+          <rect x="94" y="220" width="42" height="26" rx="2" fill="#1e293b" stroke="#475569" />
+          <line x1="100" y1="229" x2="128" y2="229" stroke="#2dd4bf" stroke-width="2" />
+          <line x1="100" y1="237" x2="120" y2="237" stroke="#38bdf8" stroke-width="2" />
+          <!-- 工位 1（组长） -->
+          <rect x="98" y="268" width="60" height="26" rx="2" fill="#243447" />
+          <rect x="114" y="252" width="24" height="12" rx="1" fill="#2dd4bf" opacity="0.85" />
+          <g class="staff-breath">
+            <path d="M116,268 Q126,258 136,268 L138,278 L114,278 Z" fill="#0f766e" />
+            <circle cx="126" cy="252" r="6.5" fill="#f1c29b" />
+            <path d="M120,251 Q126,244 132.5,251 Z" fill="#1e293b" />
+          </g>
+          <!-- 工位 2（员工） -->
+          <rect x="172" y="268" width="60" height="26" rx="2" fill="#243447" />
+          <rect x="188" y="252" width="24" height="12" rx="1" fill="#38bdf8" opacity="0.8" />
+          <g class="staff-breath-slow">
+            <path d="M190,268 Q200,258 210,268 L212,278 L188,278 Z" fill="#334155" />
+            <circle cx="200" cy="252" r="6.5" fill="#e8b896" />
+            <path d="M193.5,251 Q200,244 206.5,251 Z" fill="#090d16" />
+          </g>
+          <!-- 工位 3（员工） -->
+          <rect x="246" y="268" width="60" height="26" rx="2" fill="#243447" />
+          <rect x="262" y="252" width="24" height="12" rx="1" fill="#38bdf8" opacity="0.7" />
+          <g class="staff-breath">
+            <path d="M264,268 Q274,258 284,268 L286,278 L262,278 Z" fill="#1d4ed8" />
+            <circle cx="274" cy="252" r="6.5" fill="#f3c8a4" />
+            <path d="M267.5,251 Q274,243 280.5,251 Z" fill="#3b2f26" />
+          </g>
+          <rect x="82" y="194" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
+          <rect x="90" y="200" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(45,212,191,0.45)" />
+          <text x="98" y="214" fill="#ccfbf1" font-size="10.5" font-weight="700">4F · App 项目</text>
+          <circle id="dot-f4" cx="302" cy="211" r="5" fill="#38bdf8" />
+          <rect class="floor-highlight" x="82" y="194" width="234" height="102" />
+          <rect class="hit-zone" x="82" y="194" width="234" height="102" fill="transparent" onclick="selectUnit('f4', false)" />
+        </g>
+        <g class="wc-group" id="wg-f4">
+          <rect x="318" y="194" width="70" height="102" fill="#101926" stroke="#263349" />
+          <rect x="329" y="264" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
+          <rect x="358" y="258" width="20" height="32" rx="2" fill="#334155" />
+          <rect x="360" y="228" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
+          <text x="353" y="213" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
+          <circle id="wcdot-f4" cx="353" cy="222" r="3.5" fill="#22c55e" />
+          <rect class="wc-highlight" x="318" y="194" width="70" height="102" />
+          <rect class="hit-zone" x="318" y="194" width="70" height="102" fill="transparent" onclick="selectUnit('f4', true)" />
+        </g>
 
-      <!-- ==================== 2F 网页项目层 (y=414..516) ==================== -->
-      <g class="floor-group" id="fg-f2">
-        <rect x="82" y="414" width="234" height="102" fill="#121e2b" />
-        <rect x="82" y="414" width="234" height="102" fill="url(#glassTint)" />
-        <!-- 服务器机柜 -->
-        <rect x="92" y="454" width="26" height="60" rx="2" fill="#0f172a" stroke="#334155" />
-        <circle cx="99" cy="466" r="2" fill="#22c55e" />
-        <circle cx="107" cy="466" r="2" fill="#38bdf8" />
-        <circle cx="99" cy="478" r="2" fill="#22c55e" />
-        <circle cx="107" cy="478" r="2" fill="#f59e0b" />
-        <!-- 双排工位 -->
-        <rect x="132" y="486" width="76" height="28" rx="2" fill="#1f354d" />
-        <rect x="144" y="468" width="20" height="12" rx="1" fill="#38bdf8" opacity="0.85" />
-        <rect x="172" y="468" width="20" height="12" rx="1" fill="#34d399" opacity="0.8" />
-        <rect x="224" y="486" width="76" height="28" rx="2" fill="#1f354d" />
-        <rect x="236" y="468" width="20" height="12" rx="1" fill="#38bdf8" opacity="0.8" />
-        <rect x="264" y="468" width="20" height="12" rx="1" fill="#38bdf8" opacity="0.7" />
-        <circle cx="168" cy="484" r="6" fill="#fde68a" />
-        <circle cx="262" cy="484" r="6" fill="#fed7aa" />
-        <!-- 标签 -->
-        <rect x="90" y="420" width="104" height="22" rx="4" fill="rgba(7,10,16,0.82)" stroke="rgba(56,189,248,0.4)" />
-        <text x="98" y="435" fill="#e0f2fe" font-size="11" font-weight="700">2F · 网页项目</text>
-        <circle id="dot-f2" cx="302" cy="431" r="5" fill="#22c55e" />
-        <rect class="floor-highlight" x="82" y="414" width="234" height="102" />
-        <rect class="hit-zone" x="82" y="414" width="234" height="102" fill="transparent" onclick="selectUnit('f2', false)" />
-      </g>
-      <g class="wc-group" id="wg-f2">
-        <rect x="318" y="414" width="68" height="102" fill="#101926" stroke="#263349" />
-        <rect x="328" y="482" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-        <rect x="356" y="476" width="20" height="32" rx="2" fill="#334155" />
-        <rect x="358" y="446" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-        <text x="352" y="433" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-        <circle id="wcdot-f2" cx="352" cy="442" r="3.5" fill="#22c55e" />
-        <rect class="wc-highlight" x="318" y="414" width="68" height="102" />
-        <rect class="hit-zone" x="318" y="414" width="68" height="102" fill="transparent" onclick="selectUnit('f2', true)" />
-      </g>
+        <!-- ==================== 3F 视频项目层 ==================== -->
+        <g class="floor-group" id="fg-f3">
+          <rect x="82" y="304" width="234" height="102" fill="#1a1728" />
+          <!-- 剪辑台 -->
+          <rect x="96" y="378" width="84" height="26" rx="2" fill="#2f2745" />
+          <rect x="108" y="356" width="26" height="15" rx="1" fill="#c084fc" opacity="0.85" />
+          <rect x="142" y="356" width="26" height="15" rx="1" fill="#f472b6" opacity="0.75" />
+          <g class="staff-breath">
+            <path d="M128,378 Q139,367 150,378 L152,388 L126,388 Z" fill="#581c87" />
+            <circle cx="139" cy="362" r="6.5" fill="#f1c29b" />
+            <path d="M132.5,361 Q139,353 145.5,361 Z" fill="#0f172a" />
+          </g>
+          <!-- 补光灯 -->
+          <line x1="206" y1="338" x2="198" y2="404" stroke="#64748b" stroke-width="1.5" />
+          <line x1="206" y1="338" x2="214" y2="404" stroke="#64748b" stroke-width="1.5" />
+          <rect x="198" y="330" width="16" height="10" rx="2" fill="#fde68a" opacity="0.88" />
+          <!-- 策划桌 -->
+          <rect x="232" y="378" width="72" height="26" rx="2" fill="#2f2745" />
+          <rect x="254" y="358" width="26" height="13" rx="1" fill="#fbbf24" opacity="0.82" />
+          <g class="staff-breath-slow">
+            <path d="M256,378 Q267,367 278,378 L280,388 L254,388 Z" fill="#78350f" />
+            <circle cx="267" cy="362" r="6.5" fill="#f5d0b5" />
+            <path d="M260.5,361 Q267,354 273.5,361 Z" fill="#1e293b" />
+          </g>
+          <rect x="82" y="304" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
+          <rect x="90" y="310" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(192,132,252,0.45)" />
+          <text x="98" y="324" fill="#f3e8ff" font-size="10.5" font-weight="700">3F · 视频项目</text>
+          <circle id="dot-f3" cx="302" cy="321" r="5" fill="#22c55e" />
+          <rect class="floor-highlight" x="82" y="304" width="234" height="102" />
+          <rect class="hit-zone" x="82" y="304" width="234" height="102" fill="transparent" onclick="selectUnit('f3', false)" />
+        </g>
+        <g class="wc-group" id="wg-f3">
+          <rect x="318" y="304" width="70" height="102" fill="#101926" stroke="#263349" />
+          <rect x="329" y="374" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
+          <rect x="358" y="368" width="20" height="32" rx="2" fill="#334155" />
+          <rect x="360" y="338" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
+          <text x="353" y="323" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
+          <circle id="wcdot-f3" cx="353" cy="332" r="3.5" fill="#22c55e" />
+          <rect class="wc-highlight" x="318" y="304" width="70" height="102" />
+          <rect class="hit-zone" x="318" y="304" width="70" height="102" fill="transparent" onclick="selectUnit('f3', true)" />
+        </g>
 
-      <!-- ==================== 1F 总经理层 (y=524..626) ==================== -->
-      <g class="floor-group" id="fg-f1">
-        <rect x="82" y="524" width="234" height="102" fill="#1a1c24" />
-        <rect x="82" y="524" width="234" height="102" fill="url(#glassTint)" />
-        <!-- 书架 -->
-        <rect x="92" y="556" width="38" height="68" fill="#2a241f" stroke="#5c4936" />
-        <line x1="92" y1="578" x2="130" y2="578" stroke="#5c4936" />
-        <line x1="92" y1="600" x2="130" y2="600" stroke="#5c4936" />
-        <!-- 总经理大班台 -->
-        <rect x="150" y="588" width="98" height="36" rx="2" fill="#3a2f25" stroke="#d6b370" stroke-width="1" />
-        <rect x="184" y="572" width="30" height="14" rx="1" fill="#38bdf8" opacity="0.8" />
-        <circle cx="199" cy="586" r="7" fill="#fde68a" />
-        <!-- 大门玻璃入口 -->
-        <rect x="268" y="564" width="38" height="62" rx="2" fill="rgba(214,179,112,0.12)" stroke="#d6b370" stroke-width="1.2" />
-        <line x1="287" y1="564" x2="287" y2="626" stroke="#d6b370" stroke-width="1" />
-        <!-- 标签 -->
-        <rect x="90" y="530" width="108" height="22" rx="4" fill="rgba(7,10,16,0.86)" stroke="#d6b370" stroke-width="1" />
-        <text x="98" y="545" fill="#f3dfb0" font-size="11" font-weight="700">1F · 总经理层</text>
-        <circle id="dot-f1" cx="302" cy="541" r="5" fill="#22c55e" />
-        <rect class="floor-highlight" x="82" y="524" width="234" height="102" />
-        <rect class="hit-zone" x="82" y="524" width="234" height="102" fill="transparent" onclick="selectUnit('f1', false)" />
-      </g>
-      <g class="wc-group" id="wg-f1">
-        <rect x="318" y="524" width="68" height="102" fill="#101926" stroke="#263349" />
-        <rect x="328" y="592" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-        <rect x="356" y="586" width="20" height="32" rx="2" fill="#334155" />
-        <rect x="358" y="556" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-        <text x="352" y="543" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-        <circle id="wcdot-f1" cx="352" cy="552" r="3.5" fill="#22c55e" />
-        <rect class="wc-highlight" x="318" y="524" width="68" height="102" />
-        <rect class="hit-zone" x="318" y="524" width="68" height="102" fill="transparent" onclick="selectUnit('f1', true)" />
-      </g>
+        <!-- ==================== 2F 网页项目层 ==================== -->
+        <g class="floor-group" id="fg-f2">
+          <rect x="82" y="414" width="234" height="102" fill="#121e2b" />
+          <!-- 机柜 -->
+          <rect x="92" y="454" width="26" height="60" rx="2" fill="#0f172a" stroke="#334155" />
+          <circle cx="99" cy="466" r="2" fill="#22c55e" />
+          <circle cx="107" cy="466" r="2" fill="#38bdf8" />
+          <circle cx="99" cy="480" r="2" fill="#22c55e" />
+          <circle cx="107" cy="480" r="2" fill="#f59e0b" />
+          <!-- 工位组 A -->
+          <rect x="132" y="488" width="78" height="26" rx="2" fill="#1f354d" />
+          <rect x="148" y="472" width="22" height="12" rx="1" fill="#38bdf8" opacity="0.85" />
+          <g class="staff-breath-slow">
+            <path d="M158,488 Q169,477 180,488 L182,498 L156,498 Z" fill="#0369a1" />
+            <circle cx="169" cy="472" r="6.5" fill="#f1c29b" />
+            <path d="M162.5,471 Q169,464 175.5,471 Z" fill="#0f172a" />
+          </g>
+          <!-- 工位组 B -->
+          <rect x="224" y="488" width="80" height="26" rx="2" fill="#1f354d" />
+          <rect x="242" y="472" width="22" height="12" rx="1" fill="#34d399" opacity="0.8" />
+          <g class="staff-breath">
+            <path d="M253,488 Q264,477 275,488 L277,498 L251,498 Z" fill="#047857" />
+            <circle cx="264" cy="472" r="6.5" fill="#e8b896" />
+            <path d="M257.5,471 Q264,463 270.5,471 Z" fill="#1e293b" />
+          </g>
+          <rect x="82" y="414" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
+          <rect x="90" y="420" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(56,189,248,0.45)" />
+          <text x="98" y="434" fill="#e0f2fe" font-size="10.5" font-weight="700">2F · 网页项目</text>
+          <circle id="dot-f2" cx="302" cy="431" r="5" fill="#22c55e" />
+          <rect class="floor-highlight" x="82" y="414" width="234" height="102" />
+          <rect class="hit-zone" x="82" y="414" width="234" height="102" fill="transparent" onclick="selectUnit('f2', false)" />
+        </g>
+        <g class="wc-group" id="wg-f2">
+          <rect x="318" y="414" width="70" height="102" fill="#101926" stroke="#263349" />
+          <rect x="329" y="484" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
+          <rect x="358" y="478" width="20" height="32" rx="2" fill="#334155" />
+          <rect x="360" y="448" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
+          <text x="353" y="433" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
+          <circle id="wcdot-f2" cx="353" cy="442" r="3.5" fill="#22c55e" />
+          <rect class="wc-highlight" x="318" y="414" width="70" height="102" />
+          <rect class="hit-zone" x="318" y="414" width="70" height="102" fill="transparent" onclick="selectUnit('f2', true)" />
+        </g>
 
-      <!-- 地面街道 -->
-      <rect x="0" y="638" width="420" height="37" fill="#0d131f" />
-      <line x1="0" y1="638" x2="420" y2="638" stroke="#334155" stroke-width="2" />
-      <line x1="20" y1="656" x2="400" y2="656" stroke="#1e293b" stroke-width="2" stroke-dasharray="12 10" />
-    </svg>
+        <!-- ==================== 1F 休息与茶水层（原 5F 调换至此） ==================== -->
+        <g class="floor-group" id="fg-f1">
+          <rect x="82" y="524" width="234" height="102" fill="#18202c" />
+          <!-- 吊灯 -->
+          <line x1="145" y1="524" x2="145" y2="544" stroke="#64748b" />
+          <circle cx="145" cy="547" r="4.5" fill="#fde68a" opacity="0.85" />
+          <line x1="236" y1="524" x2="236" y2="544" stroke="#64748b" />
+          <circle cx="236" cy="547" r="4.5" fill="#fde68a" opacity="0.85" />
+          <!-- 咖啡吧台 -->
+          <rect x="92" y="592" width="66" height="32" rx="2" fill="#3b2f26" stroke="#785e47" />
+          <rect x="106" y="580" width="14" height="12" rx="1" fill="#475569" />
+          <!-- 休息小哥 -->
+          <g class="staff-breath-slow">
+            <path d="M128,596 Q137,587 146,596 L148,606 L126,606 Z" fill="#475569" />
+            <circle cx="137" cy="582" r="6" fill="#f1c29b" />
+          </g>
+          <!-- 沙发与茶几 -->
+          <rect x="192" y="594" width="72" height="30" rx="5" fill="#2b3d54" stroke="#476080" />
+          <rect x="210" y="610" width="36" height="14" rx="2" fill="#334155" />
+          <!-- 绿植 -->
+          <rect x="284" y="608" width="14" height="16" rx="2" fill="#475569" />
+          <circle cx="291" cy="598" r="9.5" fill="#166534" />
+          <rect x="82" y="524" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
+          <rect x="90" y="530" width="112" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(255,255,255,0.16)" />
+          <text x="98" y="544" fill="#e2e8f0" font-size="10.5" font-weight="700">1F · 休息与茶水</text>
+          <circle id="dot-f1" cx="302" cy="541" r="5" fill="#22c55e" />
+          <rect class="floor-highlight" x="82" y="524" width="234" height="102" />
+          <rect class="hit-zone" x="82" y="524" width="234" height="102" fill="transparent" onclick="selectUnit('f1', false)" />
+        </g>
+        <g class="wc-group" id="wg-f1">
+          <rect x="318" y="524" width="70" height="102" fill="#101926" stroke="#263349" />
+          <rect x="329" y="594" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
+          <rect x="358" y="588" width="20" height="32" rx="2" fill="#334155" />
+          <rect x="360" y="558" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
+          <text x="353" y="543" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
+          <circle id="wcdot-f1" cx="353" cy="552" r="3.5" fill="#22c55e" />
+          <rect class="wc-highlight" x="318" y="524" width="70" height="102" />
+          <rect class="hit-zone" x="318" y="524" width="70" height="102" fill="transparent" onclick="selectUnit('f1', true)" />
+        </g>
+
+        <!-- 街道 -->
+        <rect x="0" y="640" width="436" height="40" fill="#0b101b" />
+        <line x1="0" y1="640" x2="436" y2="640" stroke="#334155" stroke-width="2" />
+        <line x1="20" y1="660" x2="416" y2="660" stroke="#1e293b" stroke-width="2" stroke-dasharray="12 10" />
+      </svg>
+    </div>
   </section>
 
   <div class="panel-outer">
@@ -537,7 +600,7 @@
   <div class="toast" id="toast">已复制</div>
 
   <script>
-    const STORAGE_KEY = "atelier_tower_v2";
+    const STORAGE_KEY = "atelier_tower_v3";
 
     const ELEVATOR_Y = {
       f5: 0,
@@ -551,17 +614,17 @@
       {
         id: "f1",
         no: "1F",
-        name: "总经理层",
+        name: "休息与茶水层",
         status: "进行中",
-        summary: "GM 办公室 · 跨项目排期与终审",
-        note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
+        summary: "咖啡吧 · 复盘沙发 · 进门补给",
+        note: "高强度改稿后在 1F 补给与短休，写下复盘结论再坐电梯上楼。",
         roles: [
-          { lead: "@项目总经理", tag: "拍板", desc: "定优先级、审最终交付、调配跨层资源" },
-          { lead: "@网页PM / @视频PM / @AppPM", tag: "汇报", desc: "每日同步各层里程碑与风险" }
+          { lead: "@值班复盘官", tag: "校准", desc: "整理当天错题本、复用模板、沉淀 SOP" },
+          { lead: "@能量补给区", tag: "休整", desc: "咖啡吧与短休区，避免无效返工" }
         ],
-        cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
-        cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
-        wc: { name: "1F 卫生间", status: "空闲", note: "访客与高管层洗手间，保洁正常。" }
+        cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
+        cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
+        wc: { name: "1F 卫生间", status: "空闲", note: "一楼茶水层独立洗手间。" }
       },
       {
         id: "f2",
@@ -611,17 +674,17 @@
       {
         id: "f5",
         no: "5F",
-        name: "休息与茶水层",
+        name: "总经理层",
         status: "进行中",
-        summary: "咖啡吧 · 复盘沙发 · 露台放空",
-        note: "高强度改稿后上 5F 整理思路，写下复盘结论再回业务层。",
+        summary: "顶层 GM 办公室 · 跨项目排期与终审",
+        note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
         roles: [
-          { lead: "@值班复盘官", tag: "校准", desc: "整理当天错题本、复用模板、沉淀 SOP" },
-          { lead: "@能量补给区", tag: "休整", desc: "短休息 10 分钟，避免无效返工" }
+          { lead: "@项目总经理", tag: "拍板", desc: "定优先级、审最终交付、调配跨层资源" },
+          { lead: "@网页PM / @视频PM / @AppPM", tag: "汇报", desc: "每日同步各层里程碑与风险" }
         ],
-        cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
-        cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
-        wc: { name: "5F 卫生间", status: "空闲", note: "休息层独立洗手间。" }
+        cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
+        cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
+        wc: { name: "5F 卫生间", status: "空闲", note: "顶层总经理洗手间。" }
       }
     ];
 
@@ -645,7 +708,15 @@
     }
 
     let floors = loadFloors();
-    let selected = { floorId: "f1", isWc: false };
+    let selected = { floorId: "f5", isWc: false };
+    let is3D = true;
+
+    function toggle3D() {
+      is3D = !is3D;
+      document.getElementById("stage3d").classList.toggle("is-3d", is3D);
+      document.getElementById("btn3d").classList.toggle("is-on", is3D);
+      showToast(is3D ? "已切换 3D 视角" : "已切换正立面视角");
+    }
 
     function saveFloors() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
@@ -687,15 +758,13 @@
       selected = { floorId, isWc };
       const f = floors.find(x => x.id === floorId);
 
-      // 高亮选中房间 / WC
       floors.forEach(x => {
         document.getElementById(`fg-${x.id}`)?.classList.toggle("active", x.id === floorId && !isWc);
         document.getElementById(`wg-${x.id}`)?.classList.toggle("active", x.id === floorId && isWc);
       });
 
-      // 移动电梯到对应楼层
       const cab = document.getElementById("elevatorCab");
-      if (cab) cab.setAttribute("transform", `translate(0, ${ELEVATOR_Y[floorId] ?? 440})`);
+      if (cab) cab.setAttribute("transform", `translate(0, ${ELEVATOR_Y[floorId] ?? 0})`);
 
       document.getElementById("selectedLabel").textContent =
         `当前：${f.no} ${isWc ? f.wc.name : f.name}`;
@@ -796,7 +865,7 @@
     }
 
     syncBuildingDots();
-    selectUnit("f1", false);
+    selectUnit("f5", false);
     tick();
     setInterval(tick, 1000);
   </script>
