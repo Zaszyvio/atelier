@@ -2,228 +2,181 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070a10" />
-  <title>ATELIER TOWER · 3D 五层办公大楼</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1629" />
+  <title>ATELIER · 3D 琉璃秘境塔楼</title>
   <style>
     :root {
-      --bg: #070a10;
-      --surface: #0f141e;
-      --surface-2: #151c2a;
-      --line: rgba(255, 255, 255, 0.1);
-      --text: #eef2f7;
-      --muted: #94a3b8;
-      --brass: #d6b370;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --info: #38bdf8;
+      --panel: rgba(14, 24, 44, 0.88);
+      --panel-2: rgba(24, 39, 68, 0.86);
+      --gold: #f0d28a;
+      --gold-soft: rgba(240, 210, 138, 0.45);
+      --jade: #47e5d0;
+      --text: #f7f4eb;
+      --muted: #b8c4d9;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(214, 179, 112, 0.11), transparent 46%),
-        linear-gradient(180deg, #060911 0%, #0b1019 58%, #070a10 100%);
+      height: 100%;
+      background: #0d1629;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
-      padding-bottom: 36px;
+      overflow: hidden;
     }
 
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 顶部栏 */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(9, 13, 21, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
       padding: 10px 12px;
+      background: linear-gradient(180deg, rgba(10, 18, 34, 0.92), rgba(10, 18, 34, 0.0));
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      pointer-events: none;
     }
+    .topbar > * { pointer-events: auto; }
 
-    .brand-wrap { min-width: 0; }
     .brand {
       display: flex;
       align-items: center;
       gap: 7px;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      white-space: nowrap;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.65);
     }
     .brand i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
+      width: 8px; height: 8px;
+      transform: rotate(45deg);
+      background: var(--jade);
+      box-shadow: 0 0 10px var(--jade);
       display: inline-block;
-      flex-shrink: 0;
     }
     .sub {
       font-size: 10px;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       margin-top: 2px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.7);
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .clock {
-      font-size: 11px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
+    .actions-top { display: flex; gap: 6px; align-items: center; }
 
     .btn {
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+      border: 1px solid var(--gold-soft);
+      background: rgba(16, 28, 52, 0.78);
+      backdrop-filter: blur(10px);
       color: var(--text);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 6px 9px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.96); }
-    .btn-brass {
-      background: rgba(214, 179, 112, 0.16);
-      border-color: rgba(214, 179, 112, 0.45);
-      color: #f3dfb0;
-    }
-    .btn.is-on {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #bae6fd;
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(240, 210, 138, 0.3), rgba(71, 229, 208, 0.16));
+      border-color: var(--gold);
+      color: #fff6d8;
     }
 
-    .tower-wrap {
-      padding: 10px 10px 0;
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .tower-hint {
+    /* 左侧楼层快速跳转 */
+    .floor-nav {
+      position: fixed;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fbtn {
+      width: 38px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(240, 210, 138, 0.35);
+      background: rgba(12, 22, 42, 0.78);
+      backdrop-filter: blur(8px);
       color: var(--muted);
-      padding: 0 4px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fbtn.active {
+      border-color: var(--gold);
+      color: #fff5d6;
+      background: rgba(240, 210, 138, 0.24);
+      box-shadow: 0 0 12px rgba(240, 210, 138, 0.28);
+    }
+
+    /* 底部可折叠派工面板 */
+    .drawer {
+      position: fixed;
+      left: 10px; right: 10px; bottom: 10px;
+      z-index: 25;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(71,229,208,0.12);
+      transition: transform 0.28s ease;
+    }
+    .drawer.collapsed .drawer-body { display: none; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
+    .drawer-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .drawer-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .stage-3d {
-      perspective: 1100px;
-    }
-
-    .building-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      user-select: none;
-      transform-style: preserve-3d;
-      transform: rotateX(0deg) rotateY(0deg) scale(1);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.62));
-    }
-
-    .stage-3d.is-3d .building-svg {
-      transform: rotateX(7deg) rotateY(-9deg) scale(0.985);
-      filter: drop-shadow(12px 26px 42px rgba(0, 0, 0, 0.72));
-    }
-
-    .hit-zone { cursor: pointer; }
-    .hit-zone:active { opacity: 0.82; }
-
-    .floor-highlight {
-      fill: rgba(214, 179, 112, 0.09);
-      stroke: #d6b370;
-      stroke-width: 2.2;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .floor-group.active .floor-highlight { opacity: 1; }
-
-    .wc-highlight {
-      fill: rgba(56, 189, 248, 0.14);
-      stroke: #38bdf8;
-      stroke-width: 1.8;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
-    }
-    .wc-group.active .wc-highlight { opacity: 1; }
-
-    #elevatorCab {
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes breathe {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-1.6px); }
-    }
-    .staff-breath {
-      animation: breathe 2.8s ease-in-out infinite;
-    }
-    .staff-breath-slow {
-      animation: breathe 3.6s ease-in-out infinite;
-    }
-
-    .panel-outer { padding: 0 10px; }
-    .panel {
-      margin: 12px auto 0;
-      max-width: 540px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .panel-title { font-size: 15px; font-weight: 700; }
-    .panel-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .head-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
     select.status-sel {
-      background: var(--surface-2);
+      background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--line);
+      border: 1px solid var(--gold-soft);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      flex-shrink: 0;
+      padding: 5px 7px;
+      font-size: 11px;
     }
+
+    .drawer-body { margin-top: 10px; }
 
     .roster {
       display: grid;
-      gap: 7px;
-      margin: 10px 0;
+      gap: 6px;
+      margin-bottom: 8px;
+      max-height: 110px;
+      overflow-y: auto;
     }
     .roster-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 9px 11px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 7px 10px;
     }
     .roster-top {
       display: flex;
@@ -235,387 +188,94 @@
     .pill {
       font-size: 10px;
       padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 999px;
+      background: rgba(71, 229, 208, 0.14);
+      color: #9bf6ea;
+      border: 1px solid rgba(71, 229, 208, 0.35);
     }
-    .roster-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .roster-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     textarea.note {
       width: 100%;
-      min-height: 58px;
+      min-height: 48px;
+      max-height: 84px;
       resize: vertical;
-      background: #090d15;
+      background: rgba(8, 14, 26, 0.85);
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border: 1px solid rgba(240, 210, 138, 0.28);
+      border-radius: 9px;
+      padding: 7px 9px;
       font-size: 12px;
-      line-height: 1.5;
       outline: none;
     }
 
     .actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(16px);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 8px 14px;
+      top: 58px;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(14, 24, 44, 0.96);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 7px 14px;
       border-radius: 999px;
       font-size: 12px;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 60;
+      z-index: 40;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <canvas id="scene"></canvas>
+
   <header class="topbar">
-    <div class="brand-wrap">
-      <div class="brand"><i></i>ATELIER TOWER 3D</div>
-      <div class="sub">5F 总经理 · 1F 茶水间 · 每层独立 WC</div>
+    <div>
+      <div class="brand"><i></i>ATELIER · 3D 琉璃塔</div>
+      <div class="sub">单指旋转 · 双指缩放 · 点楼层/WC 派工</div>
     </div>
-    <div class="top-actions">
-      <span class="clock" id="clock">--:--:--</span>
-      <button class="btn is-on" id="btn3d" onclick="toggle3D()">3D视角</button>
-      <button class="btn btn-brass" onclick="selectUnit('f5', false)">5F GM</button>
-      <button class="btn" onclick="resetTower()">重置</button>
+    <div class="actions-top">
+      <button class="btn" id="btnAuto">自动旋转</button>
+      <button class="btn" id="btnResetView">复位</button>
+      <button class="btn btn-gold" id="btnResetData">重置</button>
     </div>
   </header>
 
-  <section class="tower-wrap">
-    <div class="tower-hint">
-      <span>点楼层办公区 / 右侧 WC</span>
-      <span id="selectedLabel">当前：5F 总经理层</span>
-    </div>
+  <nav class="floor-nav" id="floorNav"></nav>
 
-    <div class="stage-3d is-3d" id="stage3d">
-      <svg class="building-svg" viewBox="0 0 436 680" role="img" aria-label="ATELIER TOWER 3D 五层办公大楼">
-        <defs>
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#091120" />
-            <stop offset="100%" stop-color="#0e1628" />
-          </linearGradient>
-          <linearGradient id="sideWall" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#27344b" />
-            <stop offset="100%" stop-color="#141c2b" />
-          </linearGradient>
-          <linearGradient id="roofSlab" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#334155" />
-            <stop offset="100%" stop-color="#1e293b" />
-          </linearGradient>
-          <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="rgba(255,255,255,0.11)" />
-            <stop offset="45%" stop-color="rgba(56,189,248,0.03)" />
-            <stop offset="100%" stop-color="rgba(255,255,255,0.0)" />
-          </linearGradient>
-          <linearGradient id="slabDepth" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#475569" />
-            <stop offset="100%" stop-color="#1e293b" />
-          </linearGradient>
-        </defs>
-
-        <!-- 背景与星点 -->
-        <rect x="0" y="0" width="436" height="680" rx="18" fill="url(#skyGrad)" />
-        <circle cx="42" cy="36" r="1.2" fill="#94a3b8" opacity="0.55" />
-        <circle cx="394" cy="28" r="1.3" fill="#cbd5e1" opacity="0.45" />
-        <circle cx="36" cy="112" r="1" fill="#94a3b8" opacity="0.4" />
-
-        <!-- 3D 右侧进深立面（体量感） -->
-        <polygon points="396,74 416,62 416,622 396,640" fill="url(#sideWall)" stroke="#334155" stroke-width="1" />
-        <polygon points="28,68 48,54 416,54 396,68" fill="url(#roofSlab)" stroke="#475569" stroke-width="1" />
-
-        <!-- 天台招牌 -->
-        <rect x="116" y="16" width="196" height="28" rx="5" fill="#0d131f" stroke="#d6b370" stroke-width="1.3" />
-        <text x="214" y="34" text-anchor="middle" fill="#f3dfb0" font-size="12.5" font-weight="800" letter-spacing="2.2">ATELIER TOWER</text>
-
-        <!-- 天台设备 -->
-        <rect x="52" y="54" width="30" height="14" rx="2" fill="#1e293b" stroke="#475569" />
-        <rect x="336" y="55" width="24" height="13" rx="2" fill="#1e293b" stroke="#475569" />
-        <circle cx="372" cy="59" r="7" fill="#14532d" />
-        <circle cx="378" cy="61" r="5" fill="#166534" />
-
-        <!-- 大楼正面外壳 -->
-        <rect x="26" y="68" width="370" height="572" rx="4" fill="#131926" stroke="#3b475e" stroke-width="2.5" />
-
-        <!-- 左侧玻璃电梯井 -->
-        <rect x="34" y="76" width="44" height="552" fill="#090d16" stroke="#283347" stroke-width="1.5" />
-        <line x1="56" y1="76" x2="56" y2="628" stroke="#1e293b" stroke-width="1" stroke-dasharray="5 5" />
-        <g id="elevatorCab" transform="translate(0, 0)">
-          <rect x="39" y="88" width="34" height="88" rx="3" fill="rgba(214,179,112,0.2)" stroke="#d6b370" stroke-width="1.5" />
-          <line x1="56" y1="88" x2="56" y2="176" stroke="rgba(214,179,112,0.5)" stroke-width="1" />
-          <rect x="46" y="92" width="20" height="6" rx="2" fill="#f3dfb0" opacity="0.9" />
-        </g>
-
-        <!-- 3D 楼板层 -->
-        <rect x="26" y="186" width="370" height="8" fill="url(#slabDepth)" />
-        <rect x="26" y="296" width="370" height="8" fill="url(#slabDepth)" />
-        <rect x="26" y="406" width="370" height="8" fill="url(#slabDepth)" />
-        <rect x="26" y="516" width="370" height="8" fill="url(#slabDepth)" />
-        <rect x="26" y="626" width="370" height="14" fill="#242e40" />
-
-        <!-- ==================== 5F 总经理层（原 1F 调换至此） ==================== -->
-        <g class="floor-group" id="fg-f5">
-          <rect x="82" y="78" width="234" height="108" fill="#1a1d26" />
-          <!-- 落地窗竖框 -->
-          <line x1="140" y1="78" x2="140" y2="186" stroke="rgba(255,255,255,0.06)" />
-          <line x1="200" y1="78" x2="200" y2="186" stroke="rgba(255,255,255,0.06)" />
-          <line x1="260" y1="78" x2="260" y2="186" stroke="rgba(255,255,255,0.06)" />
-          <!-- 书架 -->
-          <rect x="90" y="114" width="34" height="70" rx="1" fill="#2c241d" stroke="#6b543d" />
-          <rect x="94" y="122" width="10" height="14" fill="#38bdf8" opacity="0.5" />
-          <rect x="107" y="124" width="12" height="12" fill="#d6b370" opacity="0.6" />
-          <rect x="94" y="148" width="24" height="12" fill="#475569" opacity="0.7" />
-          <!-- 总经理大班台 -->
-          <rect x="150" y="152" width="96" height="32" rx="2" fill="#3d3024" stroke="#d6b370" stroke-width="1" />
-          <rect x="184" y="138" width="28" height="13" rx="1" fill="#38bdf8" opacity="0.85" />
-          <!-- 真实感总经理人物 -->
-          <g class="staff-breath">
-            <path d="M186,154 Q198,142 210,154 L212,166 L184,166 Z" fill="#1e293b" stroke="#d6b370" stroke-width="0.7" />
-            <polygon points="198,151 195,163 201,163" fill="#e2e8f0" />
-            <circle cx="198" cy="136" r="7.5" fill="#f1c29b" />
-            <path d="M190.5,135 Q198,126 205.5,135 Q201,132 190.5,135 Z" fill="#0f172a" />
-            <circle cx="195.5" cy="136" r="1.1" fill="#0f172a" />
-            <circle cx="200.5" cy="136" r="1.1" fill="#0f172a" />
-          </g>
-          <!-- 接待沙发 -->
-          <rect x="264" y="158" width="42" height="26" rx="3" fill="#293548" />
-          <rect x="82" y="78" width="234" height="108" fill="url(#glassSheen)" pointer-events="none" />
-          <!-- 铭牌 -->
-          <rect x="90" y="84" width="110" height="21" rx="4" fill="rgba(7,10,16,0.88)" stroke="#d6b370" stroke-width="1" />
-          <text x="98" y="98" fill="#f3dfb0" font-size="10.5" font-weight="700">5F · 总经理层</text>
-          <circle id="dot-f5" cx="302" cy="95" r="5" fill="#22c55e" />
-          <rect class="floor-highlight" x="82" y="78" width="234" height="108" />
-          <rect class="hit-zone" x="82" y="78" width="234" height="108" fill="transparent" onclick="selectUnit('f5', false)" />
-        </g>
-        <g class="wc-group" id="wg-f5">
-          <rect x="318" y="78" width="70" height="108" fill="#101926" stroke="#263349" />
-          <rect x="329" y="154" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-          <rect x="358" y="148" width="20" height="32" rx="2" fill="#334155" />
-          <rect x="360" y="116" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-          <text x="353" y="97" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-          <circle id="wcdot-f5" cx="353" cy="106" r="3.5" fill="#22c55e" />
-          <rect class="wc-highlight" x="318" y="78" width="70" height="108" />
-          <rect class="hit-zone" x="318" y="78" width="70" height="108" fill="transparent" onclick="selectUnit('f5', true)" />
-        </g>
-
-        <!-- ==================== 4F App 项目层 ==================== -->
-        <g class="floor-group" id="fg-f4">
-          <rect x="82" y="194" width="234" height="102" fill="#132028" />
-          <rect x="94" y="220" width="42" height="26" rx="2" fill="#1e293b" stroke="#475569" />
-          <line x1="100" y1="229" x2="128" y2="229" stroke="#2dd4bf" stroke-width="2" />
-          <line x1="100" y1="237" x2="120" y2="237" stroke="#38bdf8" stroke-width="2" />
-          <!-- 工位 1（组长） -->
-          <rect x="98" y="268" width="60" height="26" rx="2" fill="#243447" />
-          <rect x="114" y="252" width="24" height="12" rx="1" fill="#2dd4bf" opacity="0.85" />
-          <g class="staff-breath">
-            <path d="M116,268 Q126,258 136,268 L138,278 L114,278 Z" fill="#0f766e" />
-            <circle cx="126" cy="252" r="6.5" fill="#f1c29b" />
-            <path d="M120,251 Q126,244 132.5,251 Z" fill="#1e293b" />
-          </g>
-          <!-- 工位 2（员工） -->
-          <rect x="172" y="268" width="60" height="26" rx="2" fill="#243447" />
-          <rect x="188" y="252" width="24" height="12" rx="1" fill="#38bdf8" opacity="0.8" />
-          <g class="staff-breath-slow">
-            <path d="M190,268 Q200,258 210,268 L212,278 L188,278 Z" fill="#334155" />
-            <circle cx="200" cy="252" r="6.5" fill="#e8b896" />
-            <path d="M193.5,251 Q200,244 206.5,251 Z" fill="#090d16" />
-          </g>
-          <!-- 工位 3（员工） -->
-          <rect x="246" y="268" width="60" height="26" rx="2" fill="#243447" />
-          <rect x="262" y="252" width="24" height="12" rx="1" fill="#38bdf8" opacity="0.7" />
-          <g class="staff-breath">
-            <path d="M264,268 Q274,258 284,268 L286,278 L262,278 Z" fill="#1d4ed8" />
-            <circle cx="274" cy="252" r="6.5" fill="#f3c8a4" />
-            <path d="M267.5,251 Q274,243 280.5,251 Z" fill="#3b2f26" />
-          </g>
-          <rect x="82" y="194" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
-          <rect x="90" y="200" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(45,212,191,0.45)" />
-          <text x="98" y="214" fill="#ccfbf1" font-size="10.5" font-weight="700">4F · App 项目</text>
-          <circle id="dot-f4" cx="302" cy="211" r="5" fill="#38bdf8" />
-          <rect class="floor-highlight" x="82" y="194" width="234" height="102" />
-          <rect class="hit-zone" x="82" y="194" width="234" height="102" fill="transparent" onclick="selectUnit('f4', false)" />
-        </g>
-        <g class="wc-group" id="wg-f4">
-          <rect x="318" y="194" width="70" height="102" fill="#101926" stroke="#263349" />
-          <rect x="329" y="264" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-          <rect x="358" y="258" width="20" height="32" rx="2" fill="#334155" />
-          <rect x="360" y="228" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-          <text x="353" y="213" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-          <circle id="wcdot-f4" cx="353" cy="222" r="3.5" fill="#22c55e" />
-          <rect class="wc-highlight" x="318" y="194" width="70" height="102" />
-          <rect class="hit-zone" x="318" y="194" width="70" height="102" fill="transparent" onclick="selectUnit('f4', true)" />
-        </g>
-
-        <!-- ==================== 3F 视频项目层 ==================== -->
-        <g class="floor-group" id="fg-f3">
-          <rect x="82" y="304" width="234" height="102" fill="#1a1728" />
-          <!-- 剪辑台 -->
-          <rect x="96" y="378" width="84" height="26" rx="2" fill="#2f2745" />
-          <rect x="108" y="356" width="26" height="15" rx="1" fill="#c084fc" opacity="0.85" />
-          <rect x="142" y="356" width="26" height="15" rx="1" fill="#f472b6" opacity="0.75" />
-          <g class="staff-breath">
-            <path d="M128,378 Q139,367 150,378 L152,388 L126,388 Z" fill="#581c87" />
-            <circle cx="139" cy="362" r="6.5" fill="#f1c29b" />
-            <path d="M132.5,361 Q139,353 145.5,361 Z" fill="#0f172a" />
-          </g>
-          <!-- 补光灯 -->
-          <line x1="206" y1="338" x2="198" y2="404" stroke="#64748b" stroke-width="1.5" />
-          <line x1="206" y1="338" x2="214" y2="404" stroke="#64748b" stroke-width="1.5" />
-          <rect x="198" y="330" width="16" height="10" rx="2" fill="#fde68a" opacity="0.88" />
-          <!-- 策划桌 -->
-          <rect x="232" y="378" width="72" height="26" rx="2" fill="#2f2745" />
-          <rect x="254" y="358" width="26" height="13" rx="1" fill="#fbbf24" opacity="0.82" />
-          <g class="staff-breath-slow">
-            <path d="M256,378 Q267,367 278,378 L280,388 L254,388 Z" fill="#78350f" />
-            <circle cx="267" cy="362" r="6.5" fill="#f5d0b5" />
-            <path d="M260.5,361 Q267,354 273.5,361 Z" fill="#1e293b" />
-          </g>
-          <rect x="82" y="304" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
-          <rect x="90" y="310" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(192,132,252,0.45)" />
-          <text x="98" y="324" fill="#f3e8ff" font-size="10.5" font-weight="700">3F · 视频项目</text>
-          <circle id="dot-f3" cx="302" cy="321" r="5" fill="#22c55e" />
-          <rect class="floor-highlight" x="82" y="304" width="234" height="102" />
-          <rect class="hit-zone" x="82" y="304" width="234" height="102" fill="transparent" onclick="selectUnit('f3', false)" />
-        </g>
-        <g class="wc-group" id="wg-f3">
-          <rect x="318" y="304" width="70" height="102" fill="#101926" stroke="#263349" />
-          <rect x="329" y="374" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-          <rect x="358" y="368" width="20" height="32" rx="2" fill="#334155" />
-          <rect x="360" y="338" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-          <text x="353" y="323" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-          <circle id="wcdot-f3" cx="353" cy="332" r="3.5" fill="#22c55e" />
-          <rect class="wc-highlight" x="318" y="304" width="70" height="102" />
-          <rect class="hit-zone" x="318" y="304" width="70" height="102" fill="transparent" onclick="selectUnit('f3', true)" />
-        </g>
-
-        <!-- ==================== 2F 网页项目层 ==================== -->
-        <g class="floor-group" id="fg-f2">
-          <rect x="82" y="414" width="234" height="102" fill="#121e2b" />
-          <!-- 机柜 -->
-          <rect x="92" y="454" width="26" height="60" rx="2" fill="#0f172a" stroke="#334155" />
-          <circle cx="99" cy="466" r="2" fill="#22c55e" />
-          <circle cx="107" cy="466" r="2" fill="#38bdf8" />
-          <circle cx="99" cy="480" r="2" fill="#22c55e" />
-          <circle cx="107" cy="480" r="2" fill="#f59e0b" />
-          <!-- 工位组 A -->
-          <rect x="132" y="488" width="78" height="26" rx="2" fill="#1f354d" />
-          <rect x="148" y="472" width="22" height="12" rx="1" fill="#38bdf8" opacity="0.85" />
-          <g class="staff-breath-slow">
-            <path d="M158,488 Q169,477 180,488 L182,498 L156,498 Z" fill="#0369a1" />
-            <circle cx="169" cy="472" r="6.5" fill="#f1c29b" />
-            <path d="M162.5,471 Q169,464 175.5,471 Z" fill="#0f172a" />
-          </g>
-          <!-- 工位组 B -->
-          <rect x="224" y="488" width="80" height="26" rx="2" fill="#1f354d" />
-          <rect x="242" y="472" width="22" height="12" rx="1" fill="#34d399" opacity="0.8" />
-          <g class="staff-breath">
-            <path d="M253,488 Q264,477 275,488 L277,498 L251,498 Z" fill="#047857" />
-            <circle cx="264" cy="472" r="6.5" fill="#e8b896" />
-            <path d="M257.5,471 Q264,463 270.5,471 Z" fill="#1e293b" />
-          </g>
-          <rect x="82" y="414" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
-          <rect x="90" y="420" width="104" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(56,189,248,0.45)" />
-          <text x="98" y="434" fill="#e0f2fe" font-size="10.5" font-weight="700">2F · 网页项目</text>
-          <circle id="dot-f2" cx="302" cy="431" r="5" fill="#22c55e" />
-          <rect class="floor-highlight" x="82" y="414" width="234" height="102" />
-          <rect class="hit-zone" x="82" y="414" width="234" height="102" fill="transparent" onclick="selectUnit('f2', false)" />
-        </g>
-        <g class="wc-group" id="wg-f2">
-          <rect x="318" y="414" width="70" height="102" fill="#101926" stroke="#263349" />
-          <rect x="329" y="484" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-          <rect x="358" y="478" width="20" height="32" rx="2" fill="#334155" />
-          <rect x="360" y="448" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-          <text x="353" y="433" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-          <circle id="wcdot-f2" cx="353" cy="442" r="3.5" fill="#22c55e" />
-          <rect class="wc-highlight" x="318" y="414" width="70" height="102" />
-          <rect class="hit-zone" x="318" y="414" width="70" height="102" fill="transparent" onclick="selectUnit('f2', true)" />
-        </g>
-
-        <!-- ==================== 1F 休息与茶水层（原 5F 调换至此） ==================== -->
-        <g class="floor-group" id="fg-f1">
-          <rect x="82" y="524" width="234" height="102" fill="#18202c" />
-          <!-- 吊灯 -->
-          <line x1="145" y1="524" x2="145" y2="544" stroke="#64748b" />
-          <circle cx="145" cy="547" r="4.5" fill="#fde68a" opacity="0.85" />
-          <line x1="236" y1="524" x2="236" y2="544" stroke="#64748b" />
-          <circle cx="236" cy="547" r="4.5" fill="#fde68a" opacity="0.85" />
-          <!-- 咖啡吧台 -->
-          <rect x="92" y="592" width="66" height="32" rx="2" fill="#3b2f26" stroke="#785e47" />
-          <rect x="106" y="580" width="14" height="12" rx="1" fill="#475569" />
-          <!-- 休息小哥 -->
-          <g class="staff-breath-slow">
-            <path d="M128,596 Q137,587 146,596 L148,606 L126,606 Z" fill="#475569" />
-            <circle cx="137" cy="582" r="6" fill="#f1c29b" />
-          </g>
-          <!-- 沙发与茶几 -->
-          <rect x="192" y="594" width="72" height="30" rx="5" fill="#2b3d54" stroke="#476080" />
-          <rect x="210" y="610" width="36" height="14" rx="2" fill="#334155" />
-          <!-- 绿植 -->
-          <rect x="284" y="608" width="14" height="16" rx="2" fill="#475569" />
-          <circle cx="291" cy="598" r="9.5" fill="#166534" />
-          <rect x="82" y="524" width="234" height="102" fill="url(#glassSheen)" pointer-events="none" />
-          <rect x="90" y="530" width="112" height="21" rx="4" fill="rgba(7,10,16,0.85)" stroke="rgba(255,255,255,0.16)" />
-          <text x="98" y="544" fill="#e2e8f0" font-size="10.5" font-weight="700">1F · 休息与茶水</text>
-          <circle id="dot-f1" cx="302" cy="541" r="5" fill="#22c55e" />
-          <rect class="floor-highlight" x="82" y="524" width="234" height="102" />
-          <rect class="hit-zone" x="82" y="524" width="234" height="102" fill="transparent" onclick="selectUnit('f1', false)" />
-        </g>
-        <g class="wc-group" id="wg-f1">
-          <rect x="318" y="524" width="70" height="102" fill="#101926" stroke="#263349" />
-          <rect x="329" y="594" width="16" height="26" rx="3" fill="#cbd5e1" opacity="0.85" />
-          <rect x="358" y="588" width="20" height="32" rx="2" fill="#334155" />
-          <rect x="360" y="558" width="16" height="22" rx="2" fill="#38bdf8" opacity="0.22" />
-          <text x="353" y="543" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">WC</text>
-          <circle id="wcdot-f1" cx="353" cy="552" r="3.5" fill="#22c55e" />
-          <rect class="wc-highlight" x="318" y="524" width="70" height="102" />
-          <rect class="hit-zone" x="318" y="524" width="70" height="102" fill="transparent" onclick="selectUnit('f1', true)" />
-        </g>
-
-        <!-- 街道 -->
-        <rect x="0" y="640" width="436" height="40" fill="#0b101b" />
-        <line x1="0" y1="640" x2="436" y2="640" stroke="#334155" stroke-width="2" />
-        <line x1="20" y1="660" x2="416" y2="660" stroke="#1e293b" stroke-width="2" stroke-dasharray="12 10" />
-      </svg>
-    </div>
-  </section>
-
-  <div class="panel-outer">
-    <section class="panel" id="panel"></section>
-  </div>
+  <section class="drawer" id="drawer"></section>
 
   <div class="toast" id="toast">已复制</div>
 
-  <script>
-    const STORAGE_KEY = "atelier_tower_v3";
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 
-    const ELEVATOR_Y = {
-      f5: 0,
-      f4: 110,
-      f3: 220,
-      f2: 330,
-      f1: 440
-    };
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const STORAGE_KEY = "atelier_3d_cartoon_v1";
 
     const DEFAULT_FLOORS = [
       {
-        id: "f1",
-        no: "1F",
-        name: "休息与茶水层",
-        status: "进行中",
+        id: "f1", no: "1F", level: 0, name: "休息与茶水层", status: "进行中",
+        color: 0x264666, accent: 0xf0d28a,
         summary: "咖啡吧 · 复盘沙发 · 进门补给",
         note: "高强度改稿后在 1F 补给与短休，写下复盘结论再坐电梯上楼。",
         roles: [
@@ -627,10 +287,8 @@
         wc: { name: "1F 卫生间", status: "空闲", note: "一楼茶水层独立洗手间。" }
       },
       {
-        id: "f2",
-        no: "2F",
-        name: "网页项目层",
-        status: "进行中",
+        id: "f2", no: "2F", level: 1, name: "网页项目层", status: "进行中",
+        color: 0x1d4368, accent: 0x47e5d0,
         summary: "前端组长（兜底）· 后端组长（兜底）· 员工工位",
         note: "当前重点：落地页结构、交互动效与表单联调。",
         roles: [
@@ -642,10 +300,8 @@
         wc: { name: "2F 卫生间", status: "空闲", note: "网页层独立洗手间。" }
       },
       {
-        id: "f3",
-        no: "3F",
-        name: "视频项目层",
-        status: "进行中",
+        id: "f3", no: "3F", level: 2, name: "视频项目层", status: "进行中",
+        color: 0x3b2c63, accent: 0xf4b6c2,
         summary: "策划组长（兜底）· 制作组长（兜底）· 员工工位",
         note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
         roles: [
@@ -657,10 +313,8 @@
         wc: { name: "3F 卫生间", status: "空闲", note: "视频层独立洗手间。" }
       },
       {
-        id: "f4",
-        no: "4F",
-        name: "App 项目层",
-        status: "待验收",
+        id: "f4", no: "4F", level: 3, name: "App 项目层", status: "待验收",
+        color: 0x1a4f59, accent: 0x47e5d0,
         summary: "产品组长（兜底）· 开发组长（兜底）· 员工工位",
         note: "当前重点：Android 布局适配、异常提示与发版检查。",
         roles: [
@@ -672,10 +326,8 @@
         wc: { name: "4F 卫生间", status: "空闲", note: "App 层独立洗手间。" }
       },
       {
-        id: "f5",
-        no: "5F",
-        name: "总经理层",
-        status: "进行中",
+        id: "f5", no: "5F", level: 4, name: "总经理层", status: "进行中",
+        color: 0x2c3c5c, accent: 0xf0d28a,
         summary: "顶层 GM 办公室 · 跨项目排期与终审",
         note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
         roles: [
@@ -688,14 +340,9 @@
       }
     ];
 
-    const STATUS_COLORS = {
-      "进行中": "#22c55e",
-      "卡点兜底": "#f59e0b",
-      "待验收": "#38bdf8",
-      "已完成": "#a78bfa",
-      "空闲": "#22c55e",
-      "占用中": "#f59e0b",
-      "清洁中": "#38bdf8"
+    const STATUS_HEX = {
+      "进行中": 0x34d399, "卡点兜底": 0xfbbf24, "待验收": 0x38bdf8, "已完成": 0xc084fc,
+      "空闲": 0x34d399, "占用中": 0xfbbf24, "清洁中": 0x38bdf8
     };
 
     function loadFloors() {
@@ -709,27 +356,11 @@
 
     let floors = loadFloors();
     let selected = { floorId: "f5", isWc: false };
-    let is3D = true;
-
-    function toggle3D() {
-      is3D = !is3D;
-      document.getElementById("stage3d").classList.toggle("is-3d", is3D);
-      document.getElementById("btn3d").classList.toggle("is-on", is3D);
-      showToast(is3D ? "已切换 3D 视角" : "已切换正立面视角");
-    }
+    let drawerCollapsed = false;
 
     function saveFloors() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
-      syncBuildingDots();
-    }
-
-    function syncBuildingDots() {
-      floors.forEach(f => {
-        const d = document.getElementById(`dot-${f.id}`);
-        if (d) d.setAttribute("fill", STATUS_COLORS[f.status] || "#22c55e");
-        const wd = document.getElementById(`wcdot-${f.id}`);
-        if (wd) wd.setAttribute("fill", STATUS_COLORS[f.wc.status] || "#22c55e");
-      });
+      syncStatusLights();
     }
 
     function showToast(msg) {
@@ -754,120 +385,421 @@
       showToast(label);
     }
 
+    // ==================== Three.js 场景 ====================
+    const canvas = document.getElementById("scene");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f1b33);
+    scene.fog = new THREE.Fog(0x0f1b33, 26, 60);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    const DEFAULT_CAM_POS = new THREE.Vector3(14, 13, 18);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 6.2, 0);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 8;
+    controls.maxDistance = 34;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 0.8;
+    controls.update();
+
+    // 灯光（原神风：暖金主光 + 琉璃青补光）
+    scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x1b2438, 0.95));
+
+    const sun = new THREE.DirectionalLight(0xffe7b8, 1.35);
+    sun.position.set(12, 22, 14);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0x47e5d0, 0.65);
+    rim.position.set(-14, 10, -12);
+    scene.add(rim);
+
+    // 浮空底座与云海圆台
+    const groundMat = new THREE.MeshToonMaterial({ color: 0x16243d });
+    const ground = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9.2, 1.0, 24), groundMat);
+    ground.position.y = -0.5;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const goldRing = new THREE.Mesh(
+      new THREE.TorusGeometry(8.1, 0.12, 12, 48),
+      new THREE.MeshToonMaterial({ color: 0xf0d28a, emissive: 0x6b501a, emissiveIntensity: 0.4 })
+    );
+    goldRing.rotation.x = Math.PI / 2;
+    goldRing.position.y = 0.02;
+    scene.add(goldRing);
+
+    // 卡通大楼主体
+    const FLOOR_H = 2.4;
+    const TOWER_W = 7.4;
+    const TOWER_D = 4.6;
+    const clickableMeshes = [];
+    const statusOrbs = {};
+    const wcOrbs = {};
+    const floorHighlights = {};
+    const wcHighlights = {};
+    const staffGroups = [];
+
+    const matGold = new THREE.MeshToonMaterial({ color: 0xf0d28a, emissive: 0x4d3812, emissiveIntensity: 0.25 });
+    const matRoof = new THREE.MeshToonMaterial({ color: 0xd4a94f, emissive: 0x3b2a0c, emissiveIntensity: 0.2 });
+    const matGlass = new THREE.MeshToonMaterial({ color: 0x65d6ff, transparent: true, opacity: 0.28 });
+    const matWcWall = new THREE.MeshToonMaterial({ color: 0x162b45 });
+
+    // 电梯井（左侧）
+    const shaft = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, FLOOR_H * 5, 1.3),
+      new THREE.MeshToonMaterial({ color: 0x0b1324, transparent: true, opacity: 0.72 })
+    );
+    shaft.position.set(-TOWER_W / 2 - 0.65, FLOOR_H * 2.5, 0);
+    scene.add(shaft);
+
+    const elevatorCab = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 1.75, 1.05),
+      new THREE.MeshToonMaterial({ color: 0x47e5d0, emissive: 0x197a6e, emissiveIntensity: 0.65, transparent: true, opacity: 0.85 })
+    );
+    elevatorCab.position.set(-TOWER_W / 2 - 0.65, FLOOR_H * 4 + 1.1, 0);
+    scene.add(elevatorCab);
+
+    let targetElevatorY = elevatorCab.position.y;
+
+    function createCartoonStaff(colorHex, x, y, z) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.18, 0.34, 4, 8),
+        new THREE.MeshToonMaterial({ color: colorHex })
+      );
+      body.position.y = 0.36;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.19, 12, 10),
+        new THREE.MeshToonMaterial({ color: 0xf6cfb0 })
+      );
+      head.position.y = 0.82;
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.20, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        new THREE.MeshToonMaterial({ color: 0x1a2234 })
+      );
+      hair.position.y = 0.85;
+      g.add(body, head, hair);
+      g.position.set(x, y, z);
+      g.userData.baseY = y;
+      g.userData.phase = Math.random() * Math.PI * 2;
+      staffGroups.push(g);
+      return g;
+    }
+
+    floors.forEach((f) => {
+      const yBase = f.level * FLOOR_H;
+
+      // 楼层主体
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.22, TOWER_D),
+        new THREE.MeshToonMaterial({ color: f.color })
+      );
+      box.position.set(0, yBase + FLOOR_H / 2, 0);
+      box.castShadow = true;
+      box.receiveShadow = true;
+      box.userData = { floorId: f.id, isWc: false };
+      scene.add(box);
+      clickableMeshes.push(box);
+
+      // 选中金框高亮
+      const hl = new THREE.Mesh(
+        new THREE.BoxGeometry(TOWER_W + 0.16, FLOOR_H - 0.08, TOWER_D + 0.16),
+        new THREE.MeshBasicMaterial({ color: 0xf0d28a, wireframe: true, transparent: true, opacity: 0 })
+      );
+      hl.position.copy(box.position);
+      scene.add(hl);
+      floorHighlights[f.id] = hl;
+
+      // 金边飞檐腰线
+      const cornice = new THREE.Mesh(
+        new THREE.BoxGeometry(TOWER_W + 0.6, 0.2, TOWER_D + 0.6),
+        matGold
+      );
+      cornice.position.set(0, yBase + FLOOR_H - 0.05, 0);
+      cornice.castShadow = true;
+      scene.add(cornice);
+
+      // 正面玻璃窗带 + 背面窗
+      const frontWin = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.9, 1.15, 0.08), matGlass);
+      frontWin.position.set(0, yBase + 1.25, TOWER_D / 2 + 0.03);
+      scene.add(frontWin);
+
+      const backWin = frontWin.clone();
+      backWin.position.z = -TOWER_D / 2 - 0.03;
+      scene.add(backWin);
+
+      // 室内卡通办公桌与小人（从玻璃外隐约可见，并分布在阳台/窗前）
+      const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.35, 0.7),
+        new THREE.MeshToonMaterial({ color: 0x4b382a })
+      );
+      desk.position.set(-1.1 + (f.level % 2) * 0.5, yBase + 0.25, TOWER_D / 2 - 0.7);
+      scene.add(desk);
+
+      scene.add(createCartoonStaff(f.accent, -1.2, yBase + 0.05, TOWER_D / 2 + 0.45));
+      if (f.id !== "f5") {
+        scene.add(createCartoonStaff(0x38bdf8, 1.1, yBase + 0.05, TOWER_D / 2 + 0.45));
+      }
+
+      // 状态灯球（正面右上角）
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 12, 12),
+        new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.status] || 0x34d399 })
+      );
+      orb.position.set(TOWER_W / 2 - 0.55, yBase + FLOOR_H - 0.55, TOWER_D / 2 + 0.28);
+      scene.add(orb);
+      statusOrbs[f.id] = orb;
+
+      // 右侧独立 WC 模块
+      const wcBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, FLOOR_H - 0.24, 2.2),
+        matWcWall
+      );
+      wcBox.position.set(TOWER_W / 2 + 0.72, yBase + FLOOR_H / 2, 0);
+      wcBox.castShadow = true;
+      wcBox.userData = { floorId: f.id, isWc: true };
+      scene.add(wcBox);
+      clickableMeshes.push(wcBox);
+
+      const wcHl = new THREE.Mesh(
+        new THREE.BoxGeometry(1.48, FLOOR_H - 0.1, 2.34),
+        new THREE.MeshBasicMaterial({ color: 0x47e5d0, wireframe: true, transparent: true, opacity: 0 })
+      );
+      wcHl.position.copy(wcBox.position);
+      scene.add(wcHl);
+      wcHighlights[f.id] = wcHl;
+
+      const wcOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 10, 10),
+        new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.wc.status] || 0x34d399 })
+      );
+      wcOrb.position.set(TOWER_W / 2 + 1.45, yBase + FLOOR_H - 0.65, 0);
+      scene.add(wcOrb);
+      wcOrbs[f.id] = wcOrb;
+    });
+
+    // 顶层原神风翘角琉璃屋顶
+    const roofY = FLOOR_H * 5;
+    const roofCone = new THREE.Mesh(
+      new THREE.ConeGeometry(6.2, 2.5, 4),
+      matRoof
+    );
+    roofCone.rotation.y = Math.PI / 4;
+    roofCone.scale.set(1.06, 1, 0.76);
+    roofCone.position.set(0, roofY + 1.35, 0);
+    roofCone.castShadow = true;
+    scene.add(roofCone);
+
+    const spire = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.MeshToonMaterial({ color: 0x47e5d0, emissive: 0x1aa896, emissiveIntensity: 0.9 })
+    );
+    spire.position.set(0, roofY + 3.05, 0);
+    scene.add(spire);
+
+    // 飘浮灵光粒子
+    const moteCount = 70;
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 18;
+      motePos[i * 3 + 1] = Math.random() * 16;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    }
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(
+      moteGeo,
+      new THREE.PointsMaterial({ color: 0xf0d28a, size: 0.16, transparent: true, opacity: 0.8 })
+    );
+    scene.add(motes);
+
+    function syncStatusLights() {
+      floors.forEach((f) => {
+        if (statusOrbs[f.id]) statusOrbs[f.id].material.color.setHex(STATUS_HEX[f.status] || 0x34d399);
+        if (wcOrbs[f.id]) wcOrbs[f.id].material.color.setHex(STATUS_HEX[f.wc.status] || 0x34d399);
+      });
+    }
+
+    // 点击射线检测（区分拖动旋转与轻点）
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const { floorId, isWc } = hits[0].object.userData;
+        selectUnit(floorId, isWc);
+      }
+    });
+
+    // ==================== UI 交互 ====================
+    function renderFloorNav() {
+      const nav = document.getElementById("floorNav");
+      nav.innerHTML = [...floors].reverse().map(f => `
+        <button class="fbtn ${selected.floorId === f.id ? "active" : ""}" onclick="window.__select('${f.id}', false)">${f.no}</button>
+      `).join("");
+    }
+
     function selectUnit(floorId, isWc = false) {
       selected = { floorId, isWc };
+      drawerCollapsed = false;
       const f = floors.find(x => x.id === floorId);
 
       floors.forEach(x => {
-        document.getElementById(`fg-${x.id}`)?.classList.toggle("active", x.id === floorId && !isWc);
-        document.getElementById(`wg-${x.id}`)?.classList.toggle("active", x.id === floorId && isWc);
+        floorHighlights[x.id].material.opacity = (x.id === floorId && !isWc) ? 0.95 : 0;
+        wcHighlights[x.id].material.opacity = (x.id === floorId && isWc) ? 0.95 : 0;
       });
 
-      const cab = document.getElementById("elevatorCab");
-      if (cab) cab.setAttribute("transform", `translate(0, ${ELEVATOR_Y[floorId] ?? 0})`);
-
-      document.getElementById("selectedLabel").textContent =
-        `当前：${f.no} ${isWc ? f.wc.name : f.name}`;
-      renderPanel();
+      targetElevatorY = f.level * FLOOR_H + 1.1;
+      renderFloorNav();
+      renderDrawer();
     }
+    window.__select = selectUnit;
 
-    function renderPanel() {
+    function renderDrawer() {
       const f = floors.find(x => x.id === selected.floorId);
-      const panel = document.getElementById("panel");
+      const drawer = document.getElementById("drawer");
+      drawer.classList.toggle("collapsed", drawerCollapsed);
 
       if (selected.isWc) {
         const wcStatuses = ["空闲", "占用中", "清洁中"];
-        panel.innerHTML = `
-          <div class="panel-head">
+        drawer.innerHTML = `
+          <div class="drawer-head">
             <div>
-              <div class="panel-title">${f.wc.name}</div>
-              <div class="panel-sub">${f.no} ${f.name} 配套设施 · 仅作状态记录</div>
+              <div class="drawer-title">${f.wc.name}</div>
+              <div class="drawer-sub">${f.no} ${f.name} 配套设施 · 点击标题可折叠</div>
             </div>
-            <select class="status-sel" id="wcStatus">
-              ${wcStatuses.map(s => `<option value="${s}" ${f.wc.status === s ? "selected" : ""}>${s}</option>`).join("")}
-            </select>
+            <div class="head-right">
+              <select class="status-sel" id="wcStatus">
+                ${wcStatuses.map(s => `<option value="${s}" ${f.wc.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button class="btn" id="btnFold">${drawerCollapsed ? "展开" : "收起"}</button>
+            </div>
           </div>
-          <textarea class="note" id="wcNote" placeholder="记录卫生间状态或补给备注...">${f.wc.note}</textarea>
-          <div class="actions">
-            <button class="btn" onclick="selectUnit('${f.id}', false)">返回 ${f.no} 办公区</button>
+          <div class="drawer-body">
+            <textarea class="note" id="wcNote">${f.wc.note}</textarea>
+            <div class="actions">
+              <button class="btn" onclick="window.__select('${f.id}', false)">返回 ${f.no} 办公区</button>
+            </div>
           </div>
         `;
-        document.getElementById("wcStatus").addEventListener("change", e => {
-          f.wc.status = e.target.value;
-          saveFloors();
-          showToast(`${f.wc.name} 已更新`);
-        });
-        document.getElementById("wcNote").addEventListener("input", e => {
-          f.wc.note = e.target.value;
-          saveFloors();
-        });
-        return;
+        document.getElementById("wcStatus").addEventListener("change", e => { f.wc.status = e.target.value; saveFloors(); showToast(`${f.wc.name} 已更新`); });
+        document.getElementById("wcNote").addEventListener("input", e => { f.wc.note = e.target.value; saveFloors(); });
+      } else {
+        const floorStatuses = ["进行中", "卡点兜底", "待验收", "已完成"];
+        drawer.innerHTML = `
+          <div class="drawer-head">
+            <div>
+              <div class="drawer-title">${f.no} · ${f.name}</div>
+              <div class="drawer-sub">${f.summary}</div>
+            </div>
+            <div class="head-right">
+              <select class="status-sel" id="floorStatus">
+                ${floorStatuses.map(s => `<option value="${s}" ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button class="btn" id="btnFold">${drawerCollapsed ? "展开" : "收起"}</button>
+            </div>
+          </div>
+          <div class="drawer-body">
+            <div class="roster">
+              ${f.roles.map(r => `
+                <div class="roster-card">
+                  <div class="roster-top"><span>${r.lead}</span><span class="pill">${r.tag}</span></div>
+                  <div class="roster-sub">${r.desc}</div>
+                </div>
+              `).join("")}
+            </div>
+            <textarea class="note" id="floorNote">${f.note}</textarea>
+            <div class="actions">
+              <button class="btn btn-gold" id="copyPrimary">复制派工口令</button>
+              <button class="btn" id="copyLead">复制兜底口令</button>
+              <button class="btn" onclick="window.__select('${f.id}', true)">看 ${f.no} WC</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("floorStatus").addEventListener("change", e => { f.status = e.target.value; saveFloors(); showToast(`${f.no} 状态已更新`); });
+        document.getElementById("floorNote").addEventListener("input", e => { f.note = e.target.value; saveFloors(); });
+        document.getElementById("copyPrimary").addEventListener("click", () => copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`));
+        document.getElementById("copyLead").addEventListener("click", () => copyText(`${f.cmdLead}\n当前备注：${f.note}`, `已复制 ${f.no} 兜底口令`));
       }
 
-      const floorStatuses = ["进行中", "卡点兜底", "待验收", "已完成"];
-      panel.innerHTML = `
-        <div class="panel-head">
-          <div>
-            <div class="panel-title">${f.no} · ${f.name}</div>
-            <div class="panel-sub">${f.summary}</div>
-          </div>
-          <select class="status-sel" id="floorStatus">
-            ${floorStatuses.map(s => `<option value="${s}" ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}
-          </select>
-        </div>
-        <div class="roster">
-          ${f.roles.map(r => `
-            <div class="roster-card">
-              <div class="roster-top">
-                <span>${r.lead}</span>
-                <span class="pill">${r.tag}</span>
-              </div>
-              <div class="roster-sub">${r.desc}</div>
-            </div>
-          `).join("")}
-        </div>
-        <textarea class="note" id="floorNote" placeholder="记录本层重点任务或卡点...">${f.note}</textarea>
-        <div class="actions">
-          <button class="btn btn-brass" id="copyPrimary">复制派工口令</button>
-          <button class="btn" id="copyLead">复制兜底口令</button>
-        </div>
-      `;
-
-      document.getElementById("floorStatus").addEventListener("change", e => {
-        f.status = e.target.value;
-        saveFloors();
-        showToast(`${f.no} 状态已更新`);
-      });
-
-      document.getElementById("floorNote").addEventListener("input", e => {
-        f.note = e.target.value;
-        saveFloors();
-      });
-
-      document.getElementById("copyPrimary").addEventListener("click", () => {
-        copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`);
-      });
-
-      document.getElementById("copyLead").addEventListener("click", () => {
-        copyText(`${f.cmdLead}\n当前备注：${f.note}`, `已复制 ${f.no} 兜底口令`);
+      document.getElementById("btnFold").addEventListener("click", () => {
+        drawerCollapsed = !drawerCollapsed;
+        drawer.classList.toggle("collapsed", drawerCollapsed);
+        document.getElementById("btnFold").textContent = drawerCollapsed ? "展开" : "收起";
       });
     }
 
-    function resetTower() {
+    document.getElementById("btnAuto").addEventListener("click", (e) => {
+      controls.autoRotate = !controls.autoRotate;
+      e.target.classList.toggle("btn-gold", controls.autoRotate);
+      showToast(controls.autoRotate ? "已开启自动旋转" : "已暂停自动旋转");
+    });
+
+    document.getElementById("btnResetView").addEventListener("click", () => {
+      camera.position.copy(DEFAULT_CAM_POS);
+      controls.target.copy(DEFAULT_TARGET);
+      controls.update();
+      showToast("视角已复位");
+    });
+
+    document.getElementById("btnResetData").addEventListener("click", () => {
       floors = structuredClone(DEFAULT_FLOORS);
       saveFloors();
       selectUnit(selected.floorId, selected.isWc);
-      showToast("已恢复 5 层大楼默认状态");
+      showToast("已恢复默认数据");
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 动画循环
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.08;
+      spire.rotation.y = t * 1.1;
+      spire.position.y = roofY + 3.05 + Math.sin(t * 2) * 0.14;
+      motes.rotation.y = t * 0.04;
+
+      staffGroups.forEach((g) => {
+        g.position.y = g.userData.baseY + Math.sin(t * 2.5 + g.userData.phase) * 0.05;
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
     }
 
-    function tick() {
-      document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 8);
-    }
-
-    syncBuildingDots();
+    syncStatusLights();
     selectUnit("f5", false);
-    tick();
-    setInterval(tick, 1000);
+    animate();
   </script>
 </body>
 </html>
