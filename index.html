@@ -236,7 +236,7 @@
   <header class="topbar">
     <div>
       <div class="brand"><i></i>ATELIER TOWER</div>
-      <div class="sub">上帝切层透视 · 2F 门/空调/冰箱/RGB · 拖动旋转</div>
+      <div class="sub">上帝切层透视 · 2F 四房四景 RGB · 拖动旋转</div>
     </div>
     <div class="actions-top">
       <button class="btn" id="btnGodView">上帝透视</button>
@@ -264,7 +264,7 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    const STORAGE_KEY = "atelier_3d_god_cutaway_v1";
+    const STORAGE_KEY = "atelier_3d_god_4themes_v1";
 
     const DEFAULT_FLOORS = [
       {
@@ -283,18 +283,18 @@
         wc: { name: "1F 卫生间", status: "空闲", note: "一楼茶水层独立洗手间。" }
       },
       {
-        id: "f2", no: "2F", level: 1, name: "网页项目层 · 四房一廊", status: "进行中",
+        id: "f2", no: "2F", level: 1, name: "网页项目层 · 四房四景", status: "进行中",
         floorHex: 0x162033,
-        summary: "R1~R4 独立房间 · 有门 · 空调 · 小冰箱 · RGB 灯",
-        note: "每间房带门、挂壁空调、小冰箱、动态 RGB 灯带与代码屏。",
+        summary: "R1 六边形灯板 · R2 紫粉三屏 · R3 电路多屏 · R4 洞洞板",
+        note: "四间房均配门、空调、小冰箱、RGB 灯带、独立灯光与对应屏幕机箱。",
         staff: [
-          { name: "@R1 前端架构", role: "左上房", shirt: 0xf97316, mode: "work", doing: "写 React 首屏与动效代码", headset: true },
-          { name: "@R2 动效引擎", role: "右上房", shirt: 0xc084fc, mode: "work", doing: "调 Three.js 场景与着色器", headset: true },
-          { name: "@R3 全栈联调", role: "左下房", shirt: 0x38bdf8, mode: "work", doing: "看上下屏日志与 API 路由", headset: true },
-          { name: "@R4 部署运维", role: "右下房", shirt: 0x34d399, mode: "work", doing: "改 CI/CD 脚本与边缘缓存", headset: false }
+          { name: "@R1 前端架构", role: "图1灯板", shirt: 0xf97316, mode: "work", doing: "写 React 首屏与动效代码", headset: true },
+          { name: "@R2 动效引擎", role: "图2三屏", shirt: 0xd946ef, mode: "work", doing: "调 Three.js 场景与着色器", headset: true },
+          { name: "@R3 全栈联调", role: "图3多屏", shirt: 0x38bdf8, mode: "work", doing: "看上下屏日志与 API 路由", headset: true },
+          { name: "@R4 部署运维", role: "图4洞洞", shirt: 0xef4444, mode: "work", doing: "改 CI/CD 脚本与边缘缓存", headset: false }
         ],
         cmdPrimary: "@网页项目经理 请按 2F R1~R4 四间房分工派发任务并同步进度。",
-        cmdLead: "@R1/@R2/@R3/@4 针对 2F 卡点直接给出兜底代码与方案。",
+        cmdLead: "@R1/@R2/@R3/@R4 针对 2F 卡点直接给出兜底代码与方案。",
         wc: { name: "2F 卫生间", status: "空闲", note: "网页层独立洗手间。" }
       },
       {
@@ -409,7 +409,7 @@
     controls.target.copy(OVERVIEW_TARGET);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 8.0;
+    controls.minDistance = 7.5;
     controls.maxDistance = 52;
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.update();
@@ -417,33 +417,32 @@
     let desiredCamPos = null;
     let desiredTarget = null;
 
-    scene.add(new THREE.HemisphereLight(0xdcebff, 0x263248, 1.4));
-    const keyLight = new THREE.DirectionalLight(0xfff1d0, 1.35);
+    scene.add(new THREE.HemisphereLight(0xdcebff, 0x263248, 1.35));
+    const keyLight = new THREE.DirectionalLight(0xfff1d0, 1.3);
     keyLight.position.set(14, 28, 20);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x63ebd8, 0.7);
+    const fillLight = new THREE.DirectionalLight(0x63ebd8, 0.65);
     fillLight.position.set(-14, 12, -10);
     scene.add(fillLight);
 
     const FLOOR_H = 3.1;
-    const TOWER_W = 13.2;
-    const TOWER_D = 12.0;
+    const TOWER_W = 13.6;
+    const TOWER_D = 12.4;
     const TOTAL_H = FLOOR_H * 5;
 
     const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(12.8, 13.5, 0.5, 40),
+      new THREE.CylinderGeometry(13.2, 13.9, 0.5, 40),
       new THREE.MeshToonMaterial({ color: 0x15233a })
     );
     base.position.y = -0.25;
     scene.add(base);
 
     const matGold = new THREE.MeshToonMaterial({ color: 0xe7cb8b });
-    const matDarkSteel = new THREE.MeshToonMaterial({ color: 0x1a263b });
+    const matDarkSteel = new THREE.MeshToonMaterial({ color: 0x161f30 });
     const matWood = new THREE.MeshToonMaterial({ color: 0x7c593b });
-    const matWoodDark = new THREE.MeshToonMaterial({ color: 0x3b2c22 });
+    const matWoodDark = new THREE.MeshToonMaterial({ color: 0x2b2420 });
     const matWc = new THREE.MeshToonMaterial({ color: 0x172b42 });
 
-    // 电梯井
     const shaftX = -TOWER_W / 2 - 0.85;
     const shaft = new THREE.Mesh(
       new THREE.BoxGeometry(1.2, TOTAL_H, 1.5),
@@ -460,7 +459,6 @@
     scene.add(elevatorCab);
     let targetElevatorY = FLOOR_H + 1.4;
 
-    // 屋顶招牌
     function createSignTexture() {
       const c = document.createElement("canvas");
       c.width = 720; c.height = 140;
@@ -486,66 +484,101 @@
     roofSign.position.set(0, TOTAL_H + 1.1, 0);
     scene.add(roofSign);
 
-    function createCodeTexture(accent = "#47e5d0", seed = 0) {
+    function createScreenTexture(mode) {
       const c = document.createElement("canvas");
-      c.width = 512; c.height = 320;
+      c.width = 512; c.height = 300;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#090f1c";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#162033";
-      ctx.fillRect(0, 0, c.width, 32);
-      ctx.fillStyle = accent;
-      ctx.fillRect(0, 32, c.width, 3);
-      const lines = [
-        "import { render } from 'atelier/core';",
-        "const build = async (room) => {",
-        "  const ast = await compile(room.tsx);",
-        "  if (ast.errors.length) return hotfix();",
-        "  return ship({ edge: true, cache: 'hit' });",
-        "};",
-        "export default defineConfig({",
-        "  rooms: ['R1','R2','R3','R4'],",
-        "  ac: '22°C · fridge: OK'"
-      ];
-      ctx.font = "600 17px monospace";
-      for (let i = 0; i < 9; i++) {
-        const line = lines[(i + seed) % lines.length];
-        const y = 62 + i * 26;
-        ctx.fillStyle = "#475569";
-        ctx.fillText(String(i + 1).padStart(2, "0"), 14, y);
-        ctx.fillStyle = i % 3 === 0 ? accent : (i % 2 === 0 ? "#93c5fd" : "#fde68a");
-        ctx.fillText(line, 48, y);
+      if (mode === "hex") {
+        const g = ctx.createLinearGradient(0, 0, 512, 300);
+        g.addColorStop(0, "#0b2447"); g.addColorStop(0.5, "#38bdf8"); g.addColorStop(1, "#f97316");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
+        ctx.fillStyle = "rgba(9,15,28,0.65)"; ctx.fillRect(24, 34, 464, 232);
+        ctx.fillStyle = "#7dd3fc"; ctx.font = "700 22px monospace";
+        ctx.fillText("R1 // HEX-RIG + DUAL-VIEW", 46, 86);
+        ctx.fillStyle = "#fde68a"; ctx.fillText("FPS: 240  GPU: 58°C  SYNC: OK", 46, 138);
+      } else if (mode === "neon") {
+        const g = ctx.createLinearGradient(0, 0, 512, 300);
+        g.addColorStop(0, "#1d0b36"); g.addColorStop(0.5, "#d946ef"); g.addColorStop(1, "#22d3ee");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
+        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 4;
+        ctx.strokeRect(26, 28, 460, 244);
+        ctx.fillStyle = "#fdf4ff"; ctx.font = "700 24px monospace";
+        ctx.fillText("R2 // TRIPLE-NEON-STAGE", 54, 156);
+      } else if (mode === "grid") {
+        ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, 512, 300);
+        ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 2;
+        for (let x = 0; x < 512; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 300); ctx.stroke(); }
+        for (let y = 0; y < 300; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+        ctx.fillStyle = "#38bdf8"; ctx.fillRect(36, 70, 440, 160);
+        ctx.fillStyle = "#090f1c"; ctx.font = "800 24px monospace";
+        ctx.fillText("R3 // CIRCUIT-MATRIX-LOG", 66, 158);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 512, 300);
+        g.addColorStop(0, "#082f49"); g.addColorStop(1, "#0284c7");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
+        ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 3;
+        for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.arc(256, 150, i * 28, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.fillStyle = "#ecfeff"; ctx.font = "700 22px monospace";
+        ctx.fillText("R4 // PEG-BOARD-NODE", 115, 158);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    const codeTexs = [
-      createCodeTexture("#47e5d0", 0),
-      createCodeTexture("#f472b6", 2),
-      createCodeTexture("#60a5fa", 4),
-      createCodeTexture("#fbbf24", 6)
-    ];
+    function createCircuitWallTexture(accent = "#d946ef") {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#121726"; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = accent; ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const p = 18 + i * 30;
+        ctx.strokeRect(p, p, 256 - p * 2, 256 - p * 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPegTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0e3a5d"; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "#7dd3fc";
+      for (let x = 16; x < 256; x += 24) {
+        for (let y = 16; y < 256; y += 24) {
+          ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
 
     function createLabelTexture(text, color = "#e7cb8b") {
       const c = document.createElement("canvas");
       c.width = 160; c.height = 96;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0e182b";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
-      ctx.fillStyle = color;
-      ctx.font = "800 46px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+      ctx.fillStyle = "#0e182b"; ctx.fillRect(0, 0, 160, 96);
+      ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 152, 88);
+      ctx.fillStyle = color; ctx.font = "800 46px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, 80, 50);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
+
+    const screenTexs = {
+      hex: createScreenTexture("hex"),
+      neon: createScreenTexture("neon"),
+      grid: createScreenTexture("grid"),
+      peg: createScreenTexture("peg")
+    };
+    const circuitTex = createCircuitWallTexture("#e879f9");
+    const pegTex = createPegTexture();
 
     const floorGroups = {};
     const clickableMeshes = [];
@@ -553,6 +586,7 @@
     const wcBorders = {};
     const statusStrips = {};
     const wcOrbs = {};
+    const roomLights = [];
     const rgbStrips = [];
     const animatedStaff = [];
 
@@ -616,54 +650,113 @@
       return g;
     }
 
-    // 带门、挂壁空调、小冰箱、RGB 灯带的独立房间
-    function createFullRoom(q, st, rgbMat) {
+    function addRgbCase(parent, x, y, z, colorHex) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.56), new THREE.MeshToonMaterial({ color: 0x0b111d }));
+      box.position.set(x, y, z);
+      const fanMat = new THREE.MeshBasicMaterial({ color: colorHex });
+      rgbStrips.push({ mat: fanMat, phase: Math.random() * 6 });
+      const fanTop = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12), fanMat);
+      fanTop.rotation.z = Math.PI / 2;
+      fanTop.position.set(x + (x < 0 ? 0.24 : -0.24), y + 0.16, z);
+      const fanBot = fanTop.clone();
+      fanBot.position.y = y - 0.16;
+      parent.add(box, fanTop, fanBot);
+    }
+
+    function createThemedRoom(q, st) {
       const rg = new THREE.Group();
-      const w = 4.9;
-      const d = 4.4;
+      const w = 5.05;
+      const d = 4.55;
       const h = 2.45;
-      const wallMat = new THREE.MeshToonMaterial({ color: 0x24344d });
+      const wallMat = new THREE.MeshToonMaterial({ color: q.wallColor });
       const doorMat = new THREE.MeshToonMaterial({ color: 0x9b6b43 });
 
-      // 后墙 + 侧墙
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), wallMat);
       backWall.position.set(0, h / 2, -d / 2);
       const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, h, d), wallMat);
       sideWall.position.set(q.x < 0 ? -w / 2 : w / 2, h / 2, 0);
 
-      // 走廊侧门墙（留出 1.05 宽微开房门）
       const doorSideZ = q.z < 0 ? d / 2 : -d / 2;
-      const doorWallL = new THREE.Mesh(new THREE.BoxGeometry(1.7, h, 0.14), wallMat);
-      doorWallL.position.set(-1.6, h / 2, doorSideZ);
-      const doorWallR = new THREE.Mesh(new THREE.BoxGeometry(1.7, h, 0.14), wallMat);
-      doorWallR.position.set(1.6, h / 2, doorSideZ);
-      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, 0.08), doorMat);
+      const doorWallL = new THREE.Mesh(new THREE.BoxGeometry(1.75, h, 0.14), wallMat);
+      doorWallL.position.set(-1.62, h / 2, doorSideZ);
+      const doorWallR = new THREE.Mesh(new THREE.BoxGeometry(1.75, h, 0.14), wallMat);
+      doorWallR.position.set(1.62, h / 2, doorSideZ);
+      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.95, 0.08), doorMat);
       doorLeaf.position.set(0.35, 0.98, doorSideZ + (q.z < 0 ? 0.28 : -0.28));
       doorLeaf.rotation.y = q.z < 0 ? 0.55 : -0.55;
       rg.add(backWall, sideWall, doorWallL, doorWallR, doorLeaf);
 
-      // 挂壁空调（白色机身 + 出风灯条）
+      // 挂壁空调
       const ac = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.34, 0.28), new THREE.MeshToonMaterial({ color: 0xe2e8f0 }));
       ac.position.set(0, 2.08, -d / 2 + 0.22);
-      const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: q.accent }));
       acVent.position.set(0, 1.93, -d / 2 + 0.36);
       rg.add(ac, acVent);
 
-      // 小冰箱（侧墙旁 + 把手 + 顶灯）
+      // 小冰箱
       const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.18, 0.68), new THREE.MeshToonMaterial({ color: 0xcbd5e1 }));
       fridge.position.set(q.x < 0 ? -w / 2 + 0.52 : w / 2 - 0.52, 0.6, -d / 2 + 0.55);
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.06), matDarkSteel);
       handle.position.set(q.x < 0 ? -w / 2 + 0.88 : w / 2 - 0.88, 0.72, -d / 2 + 0.75);
       rg.add(fridge, handle);
 
-      // RGB 灯带（环绕房间顶部边缘）
-      const rgbTop = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.08, 0.08), rgbMat);
+      // RGB 灯带 + 独立房间灯光
+      const rgbMat = new THREE.MeshBasicMaterial({ color: q.accent });
+      rgbStrips.push({ mat: rgbMat, phase: q.phase });
+      const rgbTop = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.09, 0.09), rgbMat);
       rgbTop.position.set(0, h - 0.04, -d / 2 + 0.1);
-      const rgbSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, d - 0.2), rgbMat);
+      const rgbSide = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, d - 0.2), rgbMat);
       rgbSide.position.set(q.x < 0 ? -w / 2 + 0.1 : w / 2 - 0.1, h - 0.04, 0);
       rg.add(rgbTop, rgbSide);
 
-      // 房间地标牌（R1/R2/R3/R4）
+      const pLight = new THREE.PointLight(q.accent, 2.2, 7.5);
+      pLight.position.set(0, 1.85, 0);
+      rg.add(pLight);
+      roomLights.push(pLight);
+
+      // 四张图专属设计元素
+      if (q.theme === "hex") {
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), new THREE.MeshToonMaterial({ color: 0x334155 }));
+        rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.35);
+        rg.add(rug);
+        for (let i = 0; i < 6; i++) {
+          const hex = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.24, 0.06, 6),
+            new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xf97316 })
+          );
+          hex.rotation.x = Math.PI / 2;
+          hex.position.set(-1.1 + i * 0.44, 1.98 + (i % 2) * 0.22, -d / 2 + 0.14);
+          rg.add(hex);
+        }
+        addRgbCase(rg, -1.55, 0.42, -0.35, 0x38bdf8);
+      } else if (q.theme === "neon") {
+        const rug = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24), new THREE.MeshToonMaterial({ color: 0x2a1438 }));
+        rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.42);
+        const cove = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.12, 0.14), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+        cove.position.set(0, h - 0.14, -d / 2 + 0.15);
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.08), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        vBar.position.set(q.x < 0 ? -w / 2 + 0.14 : w / 2 - 0.14, 1.0, 0.4);
+        rg.add(rug, cove, vBar);
+        addRgbCase(rg, -1.6, 0.42, -0.35, 0xe879f9);
+      } else if (q.theme === "grid") {
+        const circuitWall = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.25), new THREE.MeshBasicMaterial({ map: circuitTex }));
+        circuitWall.position.set(0, 1.88, -d / 2 + 0.1);
+        const micArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.65, 0.06), matDarkSteel);
+        micArm.position.set(0.95, 1.15, -0.35);
+        const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.55), new THREE.MeshToonMaterial({ color: 0xcbd5e1 }));
+        drawer.position.set(1.38, 0.36, -0.45);
+        rg.add(circuitWall, micArm, drawer);
+        addRgbCase(rg, 1.55, 0.42, -0.35, 0x22d3ee);
+      } else {
+        const peg = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), new THREE.MeshBasicMaterial({ map: pegTex }));
+        peg.position.set(0, 1.85, -d / 2 + 0.1);
+        const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 14), new THREE.MeshToonMaterial({ color: 0x1e293b }));
+        fan.rotation.x = Math.PI / 2; fan.position.set(1.42, 1.12, -0.32);
+        rg.add(peg, fan);
+        addRgbCase(rg, -1.52, 0.42, -0.35, 0xef4444);
+      }
+
+      // 地标牌
       const badge = new THREE.Mesh(
         new THREE.PlaneGeometry(1.15, 0.68),
         new THREE.MeshBasicMaterial({ map: createLabelTexture(q.label, "#e7cb8b") })
@@ -672,17 +765,36 @@
       badge.position.set(0, 0.04, q.z < 0 ? 1.55 : -1.55);
       rg.add(badge);
 
-      // 办公桌 + 代码屏
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.1, 0.9), matWoodDark);
+      // 桌子与屏幕阵列
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.1, 0.9), matWoodDark);
       desk.position.set(0, 0.78, -0.55);
-      const monFrame = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.74, 0.06), matDarkSteel);
-      monFrame.position.set(0, 1.24, -0.82);
-      const monScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.66), new THREE.MeshBasicMaterial({ map: q.tex }));
-      monScreen.position.set(0, 1.24, -0.785);
-      rg.add(desk, monFrame, monScreen);
+      rg.add(desk);
 
-      // 员工坐姿面向代码屏
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.52), new THREE.MeshToonMaterial({ color: q.chair }));
+      if (q.theme === "neon") {
+        [-0.86, 0, 0.86].forEach(mx => {
+          const mon = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.52), new THREE.MeshBasicMaterial({ map: screenTexs.neon }));
+          mon.position.set(mx, 1.18, -0.78);
+          rg.add(mon);
+        });
+      } else if (q.theme === "grid") {
+        [-0.62, 0.62].forEach(mx => {
+          const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.54), new THREE.MeshBasicMaterial({ map: screenTexs.grid }));
+          mon.position.set(mx, 1.16, -0.78);
+          rg.add(mon);
+        });
+        const topMon = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.56), new THREE.MeshBasicMaterial({ map: screenTexs.grid }));
+        topMon.position.set(0, 1.78, -0.82);
+        rg.add(topMon);
+      } else {
+        const tex = q.theme === "hex" ? screenTexs.hex : screenTexs.peg;
+        [-0.62, 0.62].forEach(mx => {
+          const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.58), new THREE.MeshBasicMaterial({ map: tex }));
+          mon.position.set(mx, 1.2, -0.78);
+          rg.add(mon);
+        });
+      }
+
+      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.54), new THREE.MeshToonMaterial({ color: q.chair }));
       chair.position.set(0, 0.48, 0.28);
       const person = createCharacter(st);
       person.position.set(0, -0.02, 0.28);
@@ -694,7 +806,6 @@
     }
 
     function build2FCrossRooms(f, fg) {
-      // 十字走廊
       const corH = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.3, 0.08, 2.0), new THREE.MeshToonMaterial({ color: 0x0e182b }));
       corH.position.set(0, 0.14, 0);
       const corV = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, TOWER_D - 0.3), new THREE.MeshToonMaterial({ color: 0x0e182b }));
@@ -706,17 +817,13 @@
       fg.add(corH, corV, guideH, guideV);
 
       const quadrants = [
-        { label: "R1", x: -3.65, z: -3.45, tex: codeTexs[0], chair: 0xf97316 },
-        { label: "R2", x: 3.65,  z: -3.45, tex: codeTexs[1], chair: 0x8b5cf6 },
-        { label: "R3", x: -3.65, z: 3.45,  tex: codeTexs[2], chair: 0x0ea5e9 },
-        { label: "R4", x: 3.65,  z: 3.45,  tex: codeTexs[3], chair: 0xef4444 }
+        { label: "R1", x: -3.75, z: -3.55, theme: "hex",  wallColor: 0x1e3a5f, accent: 0x38bdf8, chair: 0xf97316, phase: 0.0 },
+        { label: "R2", x: 3.75,  z: -3.55, theme: "neon", wallColor: 0x2a1438, accent: 0xe879f9, chair: 0xd946ef, phase: 1.5 },
+        { label: "R3", x: -3.75, z: 3.55,  theme: "grid", wallColor: 0x151e36, accent: 0x22d3ee, chair: 0x38bdf8, phase: 3.0 },
+        { label: "R4", x: 3.75,  z: 3.55,  theme: "peg",  wallColor: 0x103352, accent: 0x0ea5e9, chair: 0xef4444, phase: 4.5 }
       ];
 
-      quadrants.forEach((q, idx) => {
-        const rgbMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-        rgbStrips.push(rgbMat);
-        fg.add(createFullRoom(q, f.staff[idx], rgbMat));
-      });
+      quadrants.forEach((q, idx) => fg.add(createThemedRoom(q, f.staff[idx])));
     }
 
     function buildCafeFloor(f, fg) {
@@ -750,7 +857,7 @@
         const zPos = idx % 2 === 0 ? 2.4 : -2.4;
         const desk = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.92), matWood);
         desk.position.set(0, 0.78, 0);
-        const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.54), new THREE.MeshBasicMaterial({ map: codeTexs[idx % 4] }));
+        const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.54), new THREE.MeshBasicMaterial({ map: screenTexs.hex }));
         mon.position.set(0, 1.18, -0.25);
         const person = createCharacter(st);
         person.position.set(0, -0.02, 0.5);
@@ -776,7 +883,6 @@
       floorPlate.position.set(0, 0.07, 0);
       fg.add(floorPlate);
 
-      // 楼层边框金边
       const border = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(TOWER_W + 0.12, FLOOR_H - 0.12, TOWER_D + 0.12)),
         new THREE.LineBasicMaterial({ color: 0xe7cb8b, transparent: true, opacity: 0.35 })
@@ -789,7 +895,6 @@
       else if (f.id === "f2") build2FCrossRooms(f, fg);
       else buildOfficeFloor(f, fg);
 
-      // 点击热区
       const hitBox = new THREE.Mesh(
         new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.24, TOWER_D),
         new THREE.MeshBasicMaterial({ visible: false })
@@ -863,7 +968,6 @@
 
     function applyCutaway(targetFloor) {
       floors.forEach(x => {
-        // 上帝切层：隐藏高于当前楼层的楼板，彻底避免挡脸
         const visible = !godCutaway || x.level <= targetFloor.level;
         floorGroups[x.id].visible = visible;
         floorBorders[x.id].material.opacity = (x.id === targetFloor.id && !selected.isWc) ? 1 : 0.22;
@@ -880,15 +984,10 @@
     function selectUnit(floorId, isWc = false, zoomToFloor = false) {
       selected = { floorId, isWc };
       const f = floors.find(x => x.id === floorId);
-
-      floors.forEach(x => {
-        wcBorders[x.id].material.opacity = (x.id === floorId && isWc) ? 1 : 0;
-      });
-
+      floors.forEach(x => { wcBorders[x.id].material.opacity = (x.id === floorId && isWc) ? 1 : 0; });
       applyCutaway(f);
       targetElevatorY = f.level * FLOOR_H + 1.4;
       if (zoomToFloor) focusGodAngle(f);
-
       renderFloorNav();
       renderDrawer();
     }
@@ -969,18 +1068,10 @@
         `;
         document.getElementById("floorStatus").addEventListener("change", e => { f.status = e.target.value; saveFloors(); showToast(`${f.no} 状态已更新`); });
         document.querySelectorAll(".mode-sel").forEach(sel => {
-          sel.addEventListener("change", e => {
-            const idx = Number(e.target.dataset.sidx);
-            f.staff[idx].mode = e.target.value;
-            saveFloors();
-          });
+          sel.addEventListener("change", e => { f.staff[Number(e.target.dataset.sidx)].mode = e.target.value; saveFloors(); });
         });
         document.querySelectorAll(".staff-input").forEach(inp => {
-          inp.addEventListener("input", e => {
-            const idx = Number(e.target.dataset.sidx);
-            f.staff[idx].doing = e.target.value;
-            saveFloors();
-          });
+          inp.addEventListener("input", e => { f.staff[Number(e.target.dataset.sidx)].doing = e.target.value; saveFloors(); });
         });
         document.getElementById("floorNote").addEventListener("input", e => { f.note = e.target.value; saveFloors(); });
         document.getElementById("copyPrimary").addEventListener("click", () => copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`));
@@ -1033,10 +1124,12 @@
       const t = clock.getElapsedTime();
       elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.1;
 
-      // RGB 灯带平滑呼吸
-      rgbStrips.forEach((mat, i) => {
-        tmpColor.setHSL((t * 0.18 + i * 0.25) % 1, 0.9, 0.6);
-        mat.color.copy(tmpColor);
+      rgbStrips.forEach((item, i) => {
+        tmpColor.setHSL((t * 0.16 + item.phase + i * 0.08) % 1, 0.92, 0.62);
+        item.mat.color.copy(tmpColor);
+      });
+      roomLights.forEach((light, i) => {
+        light.intensity = 2.0 + Math.sin(t * 1.8 + i * 1.4) * 0.35;
       });
 
       if (desiredCamPos && desiredTarget) {
