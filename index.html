@@ -7,10 +7,10 @@
   <title>ATELIER TOWER · 3D 办公楼</title>
   <style>
     :root {
-      --panel: rgba(13, 22, 40, 0.9);
-      --panel-2: rgba(22, 35, 62, 0.88);
+      --panel: rgba(13, 22, 40, 0.92);
+      --panel-2: rgba(22, 35, 62, 0.9);
       --gold: #ebd08e;
-      --gold-line: rgba(235, 208, 142, 0.36);
+      --gold-line: rgba(235, 208, 142, 0.38);
       --jade: #47e5d0;
       --text: #f5f7fb;
       --muted: #a6b4cc;
@@ -41,7 +41,7 @@
       top: 0; left: 0; right: 0;
       z-index: 20;
       padding: 10px 12px;
-      background: linear-gradient(180deg, rgba(10, 17, 32, 0.9), rgba(10, 17, 32, 0));
+      background: linear-gradient(180deg, rgba(10, 17, 32, 0.92), rgba(10, 17, 32, 0));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -71,7 +71,7 @@
 
     .btn {
       border: 1px solid var(--gold-line);
-      background: rgba(16, 27, 49, 0.82);
+      background: rgba(16, 27, 49, 0.85);
       backdrop-filter: blur(10px);
       color: var(--text);
       border-radius: 8px;
@@ -83,7 +83,7 @@
     }
     .btn:active { transform: scale(0.96); }
     .btn-gold {
-      background: rgba(235, 208, 142, 0.2);
+      background: rgba(235, 208, 142, 0.22);
       border-color: var(--gold);
       color: #fff4d4;
     }
@@ -99,11 +99,11 @@
       gap: 6px;
     }
     .fbtn {
-      width: 36px;
-      height: 30px;
+      width: 38px;
+      height: 32px;
       border-radius: 9px;
       border: 1px solid var(--gold-line);
-      background: rgba(13, 22, 40, 0.82);
+      background: rgba(13, 22, 40, 0.85);
       backdrop-filter: blur(8px);
       color: var(--muted);
       font-size: 11px;
@@ -113,21 +113,21 @@
     .fbtn.active {
       border-color: var(--gold);
       color: #fff4d4;
-      background: rgba(235, 208, 142, 0.24);
+      background: rgba(235, 208, 142, 0.26);
     }
 
     .drawer {
       position: fixed;
       left: 10px; right: 10px; bottom: 10px;
       z-index: 25;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       background: var(--panel);
       backdrop-filter: blur(14px);
       border: 1px solid var(--gold-line);
       border-radius: 15px;
-      padding: 12px 14px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      padding: 11px 13px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
     }
     .drawer.collapsed .drawer-body { display: none; }
 
@@ -153,23 +153,27 @@
 
     .drawer-body { margin-top: 10px; }
 
-    .roster {
+    .staff-live {
       display: grid;
       gap: 6px;
       margin-bottom: 8px;
-      max-height: 108px;
+      max-height: 132px;
       overflow-y: auto;
     }
-    .roster-card {
+    .staff-row {
       background: var(--panel-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 10px;
       padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    .roster-top {
+    .staff-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 12px;
       font-weight: 700;
     }
@@ -179,14 +183,28 @@
       border-radius: 999px;
       background: rgba(71, 229, 208, 0.14);
       color: #9bf6ea;
-      border: 1px solid rgba(71, 229, 208, 0.32);
+      border: 1px solid rgba(71, 229, 208, 0.34);
+      white-space: nowrap;
     }
-    .roster-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .staff-doing {
+      font-size: 11px;
+      color: #f7e6b5;
+    }
+    .staff-input {
+      width: 100%;
+      background: rgba(8, 14, 26, 0.78);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      outline: none;
+    }
 
     textarea.note {
       width: 100%;
-      min-height: 46px;
-      max-height: 80px;
+      min-height: 44px;
+      max-height: 76px;
       resize: vertical;
       background: rgba(8, 14, 26, 0.85);
       color: var(--text);
@@ -230,11 +248,11 @@
   <header class="topbar">
     <div>
       <div class="brand"><i></i>ATELIER TOWER</div>
-      <div class="sub">拖动旋转 · 双指缩放 · 点楼层/WC 派工</div>
+      <div class="sub">点楼层看员工动态 · 拖动旋转 · 双指缩放</div>
     </div>
     <div class="actions-top">
       <button class="btn" id="btnAuto">自动旋转</button>
-      <button class="btn" id="btnResetView">复位</button>
+      <button class="btn" id="btnOverview">整栋楼</button>
       <button class="btn btn-gold" id="btnResetData">重置</button>
     </div>
   </header>
@@ -258,7 +276,7 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    const STORAGE_KEY = "atelier_3d_clean_v1";
+    const STORAGE_KEY = "atelier_3d_staff_v1";
 
     const DEFAULT_FLOORS = [
       {
@@ -266,9 +284,9 @@
         color: 0x223b56, accent: 0xebd08e,
         summary: "咖啡吧 · 复盘沙发 · 进门补给",
         note: "高强度改稿后在 1F 补给与短休，写下复盘结论再坐电梯上楼。",
-        roles: [
-          { lead: "@值班复盘官", tag: "校准", desc: "整理当天错题本、复用模板、沉淀 SOP" },
-          { lead: "@能量补给区", tag: "休整", desc: "咖啡吧与短休区，避免无效返工" }
+        staff: [
+          { name: "@值班复盘官", tag: "校准", shirt: 0xebd08e, doing: "正在整理今日错题本与模板" },
+          { name: "@能量补给员", tag: "休整", shirt: 0x47e5d0, doing: "正在冲咖啡并核对休息计时" }
         ],
         cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
         cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
@@ -277,11 +295,11 @@
       {
         id: "f2", no: "2F", level: 1, name: "网页项目层", status: "进行中",
         color: 0x1b3a59, accent: 0x47e5d0,
-        summary: "前端组长（兜底）· 后端组长（兜底）· 员工工位",
+        summary: "前端组长（兜底）· 后端组长（兜底）· 员工",
         note: "当前重点：落地页结构、交互动效与表单联调。",
-        roles: [
-          { lead: "@体验与前端组长", tag: "兜底", desc: "UI/文案员工 · 交互与动效员工" },
-          { lead: "@后端与上线组长", tag: "兜底", desc: "数据与接口员工 · 部署与检查员工" }
+        staff: [
+          { name: "@体验与前端组长", tag: "兜底", shirt: 0x47e5d0, doing: "正在检查首屏排版与动效兜底" },
+          { name: "@后端与上线组长", tag: "兜底", shirt: 0x38bdf8, doing: "正在联调接口与验证部署状态" }
         ],
         cmdPrimary: "@网页项目经理 请按 2F 当前状态拆解任务并派给两位组长。",
         cmdLead: "@体验与前端组长、@后端与上线组长 针对 2F 卡点直接给出兜底代码与方案。",
@@ -290,11 +308,11 @@
       {
         id: "f3", no: "3F", level: 2, name: "视频项目层", status: "进行中",
         color: 0x32284d, accent: 0xf4b6c2,
-        summary: "策划组长（兜底）· 制作组长（兜底）· 员工工位",
+        summary: "策划组长（兜底）· 制作组长（兜底）· 员工",
         note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
-        roles: [
-          { lead: "@内容策划组长", tag: "兜底", desc: "脚本员工 · 标题封面员工" },
-          { lead: "@制作与发布组长", tag: "兜底", desc: "分镜画面员工 · 字幕发布员工" }
+        staff: [
+          { name: "@内容策划组长", tag: "兜底", shirt: 0xf4b6c2, doing: "正在打磨 3 秒钩子脚本与封面" },
+          { name: "@制作与发布组长", tag: "兜底", shirt: 0xfbbf24, doing: "正在对轨竖屏分镜与字幕节奏" }
         ],
         cmdPrimary: "@视频项目经理 请按 3F 当前状态拆解任务并派给两位组长。",
         cmdLead: "@内容策划组长、@制作与发布组长 针对 3F 卡点直接给出可替换脚本/分镜兜底。",
@@ -303,11 +321,11 @@
       {
         id: "f4", no: "4F", level: 3, name: "App 项目层", status: "待验收",
         color: 0x19434d, accent: 0x47e5d0,
-        summary: "产品组长（兜底）· 开发组长（兜底）· 员工工位",
+        summary: "产品组长（兜底）· 开发组长（兜底）· 员工",
         note: "当前重点：Android 布局适配、异常提示与发版检查。",
-        roles: [
-          { lead: "@产品与界面组长", tag: "兜底", desc: "流程与文案员工 · 界面布局员工" },
-          { lead: "@开发与测试组长", tag: "兜底", desc: "代码实现员工 · 测试与排错员工" }
+        staff: [
+          { name: "@产品与界面组长", tag: "兜底", shirt: 0x2dd4bf, doing: "正在核对弹窗流程与文案提示" },
+          { name: "@开发与测试组长", tag: "兜底", shirt: 0x60a5fa, doing: "正在跑 Android 适配与回归测试" }
         ],
         cmdPrimary: "@App项目经理 请按 4F 当前状态拆解任务并派给两位组长。",
         cmdLead: "@产品与界面组长、@开发与测试组长 针对 4F 卡点直接给出修复代码与验证步骤。",
@@ -318,9 +336,8 @@
         color: 0x263552, accent: 0xebd08e,
         summary: "顶层 GM 办公室 · 跨项目排期与终审",
         note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
-        roles: [
-          { lead: "@项目总经理", tag: "拍板", desc: "定优先级、审最终交付、调配跨层资源" },
-          { lead: "@网页PM / @视频PM / @AppPM", tag: "汇报", desc: "每日同步各层里程碑与风险" }
+        staff: [
+          { name: "@项目总经理", tag: "拍板", shirt: 0xebd08e, doing: "正在审阅三线排期与兜底方案" }
         ],
         cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
         cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
@@ -349,6 +366,7 @@
     function saveFloors() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
       syncStatusLights();
+      syncSignSprites();
     }
 
     function showToast(msg) {
@@ -379,46 +397,45 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0c1526);
-    scene.fog = new THREE.Fog(0x0c1526, 28, 62);
+    scene.fog = new THREE.Fog(0x0c1526, 28, 66);
 
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
-    const DEFAULT_CAM_POS = new THREE.Vector3(13.5, 11.8, 19.5);
-    const DEFAULT_TARGET = new THREE.Vector3(0, 6.4, 0);
-    camera.position.copy(DEFAULT_CAM_POS);
+    const OVERVIEW_POS = new THREE.Vector3(13.5, 11.8, 19.5);
+    const OVERVIEW_TARGET = new THREE.Vector3(0, 6.4, 0);
+    camera.position.copy(OVERVIEW_POS);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(DEFAULT_TARGET);
+    controls.target.copy(OVERVIEW_TARGET);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 9;
+    controls.minDistance = 6.5;
     controls.maxDistance = 34;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.autoRotate = false;
-    controls.autoRotateSpeed = 0.7;
+    controls.autoRotateSpeed = 0.65;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight(0xc7dcfb, 0x182236, 1.0));
-    const sun = new THREE.DirectionalLight(0xffe7b8, 1.3);
+    let desiredCamPos = null;
+    let desiredTarget = null;
+
+    scene.add(new THREE.HemisphereLight(0xc7dcfb, 0x182236, 1.05));
+    const sun = new THREE.DirectionalLight(0xffe7b8, 1.35);
     sun.position.set(12, 24, 14);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x47e5d0, 0.55);
+    const rim = new THREE.DirectionalLight(0x47e5d0, 0.65);
     rim.position.set(-14, 12, -12);
     scene.add(rim);
 
-    // 干净地面
     const ground = new THREE.Mesh(
-      new THREE.CylinderGeometry(8.5, 9.0, 0.6, 32),
+      new THREE.CylinderGeometry(8.6, 9.1, 0.6, 32),
       new THREE.MeshToonMaterial({ color: 0x142036 })
     );
     ground.position.y = -0.3;
-    ground.receiveShadow = true;
     scene.add(ground);
 
     const FLOOR_H = 2.4;
@@ -427,17 +444,19 @@
     const TOTAL_H = FLOOR_H * 5;
 
     const clickableMeshes = [];
+    const floorMaterials = {};
     const statusOrbs = {};
     const wcOrbs = {};
     const floorBorders = {};
     const wcBorders = {};
+    const floorStaffMeshes = {};
+    const floorSignSprites = {};
     const staffGroups = [];
 
     const matGold = new THREE.MeshToonMaterial({ color: 0xebd08e });
-    const matGlass = new THREE.MeshToonMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.16, depthWrite: false });
     const matWc = new THREE.MeshToonMaterial({ color: 0x152840 });
 
-    // 完整贯通 1F~5F 电梯井（高度严格匹配 TOTAL_H）
+    // 完整贯通 1F~5F 电梯井
     const shaftX = -TOWER_W / 2 - 0.65;
     const shaft = new THREE.Mesh(
       new THREE.BoxGeometry(1.1, TOTAL_H, 1.35),
@@ -454,11 +473,10 @@
     scene.add(elevatorCab);
     let targetElevatorY = elevatorCab.position.y;
 
-    // 屋顶招牌板（替换尖顶）
+    // 屋顶招牌板
     function createSignTexture() {
       const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 128;
+      c.width = 512; c.height = 128;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#101a2e";
       ctx.fillRect(0, 0, c.width, c.height);
@@ -475,29 +493,42 @@
       return tex;
     }
 
+    const signTex = createSignTexture();
     const signBoard = new THREE.Mesh(
       new THREE.BoxGeometry(5.6, 1.25, 0.34),
-      [
-        matGold,
-        matGold,
-        matGold,
-        matGold,
-        new THREE.MeshBasicMaterial({ map: createSignTexture() }),
-        new THREE.MeshBasicMaterial({ map: createSignTexture() })
-      ]
+      [matGold, matGold, matGold, matGold, new THREE.MeshBasicMaterial({ map: signTex }), new THREE.MeshBasicMaterial({ map: signTex })]
     );
     signBoard.position.set(0, TOTAL_H + 0.95, 0);
-    signBoard.castShadow = true;
     scene.add(signBoard);
 
-    // 屋顶支架柱
     [-2.0, 2.0].forEach((px) => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.22), matGold);
       post.position.set(px, TOTAL_H + 0.25, 0);
       scene.add(post);
     });
 
-    // 有手有脚的卡通人物（严格放在室内地板上）
+    function createDoingTexture(label, doing) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(12, 22, 40, 0.94)";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#ebd08e";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+      ctx.fillStyle = "#ebd08e";
+      ctx.font = "700 28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, c.width / 2, 44);
+      ctx.fillStyle = "#f5f7fb";
+      ctx.font = "600 24px sans-serif";
+      ctx.fillText(doing.slice(0, 18), c.width / 2, 92);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // 有手有脚的卡通人物（站在楼层前方露台/阳台，清楚可见）
     function createLimbedStaff(shirtColor, x, yBase, z) {
       const g = new THREE.Group();
       const skinMat = new THREE.MeshToonMaterial({ color: 0xf4c7a3 });
@@ -505,41 +536,32 @@
       const pantsMat = new THREE.MeshToonMaterial({ color: 0x1e293b });
       const hairMat = new THREE.MeshToonMaterial({ color: 0x161f30 });
 
-      // 左腿 / 右腿
-      const legGeo = new THREE.BoxGeometry(0.12, 0.38, 0.12);
+      const legGeo = new THREE.BoxGeometry(0.14, 0.42, 0.14);
       const legL = new THREE.Mesh(legGeo, pantsMat);
-      legL.position.set(-0.1, 0.19, 0);
+      legL.position.set(-0.11, 0.21, 0);
       const legR = new THREE.Mesh(legGeo, pantsMat);
-      legR.position.set(0.1, 0.19, 0);
+      legR.position.set(0.11, 0.21, 0);
 
-      // 躯干
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.22), shirtMat);
-      torso.position.set(0, 0.58, 0);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.24), shirtMat);
+      torso.position.set(0, 0.65, 0);
 
-      // 左臂 / 右臂
-      const armGeo = new THREE.BoxGeometry(0.1, 0.36, 0.1);
+      const armGeo = new THREE.BoxGeometry(0.11, 0.4, 0.11);
       const armL = new THREE.Mesh(armGeo, shirtMat);
-      armL.position.set(-0.26, 0.6, 0);
-      armL.rotation.z = 0.14;
+      armL.position.set(-0.29, 0.66, 0);
       const armR = new THREE.Mesh(armGeo, shirtMat);
-      armR.position.set(0.26, 0.6, 0);
-      armR.rotation.z = -0.14;
+      armR.position.set(0.29, 0.66, 0);
 
-      // 头与发
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), skinMat);
-      head.position.set(0, 1.0, 0);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), skinMat);
+      head.position.set(0, 1.12, 0);
       const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.19, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6),
+        new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
         hairMat
       );
-      hair.position.set(0, 1.03, 0);
+      hair.position.set(0, 1.15, 0);
 
       g.add(legL, legR, torso, armL, armR, head, hair);
       g.position.set(x, yBase, z);
-      g.userData.baseY = yBase;
-      g.userData.phase = Math.random() * Math.PI * 2;
-      g.userData.armL = armL;
-      g.userData.armR = armR;
+      g.userData = { baseY: yBase, phase: Math.random() * Math.PI * 2, armL, armR };
       staffGroups.push(g);
       return g;
     }
@@ -547,65 +569,60 @@
     floors.forEach((f) => {
       const yBase = f.level * FLOOR_H;
 
-      // 地板与天花板（实体室内）
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W + 0.35, 0.22, TOWER_D + 0.35), matGold);
-      slab.position.set(0, yBase + FLOOR_H - 0.08, 0);
-      slab.castShadow = true;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W + 0.45, 0.22, TOWER_D + 0.9), matGold);
+      slab.position.set(0, yBase + FLOOR_H - 0.08, 0.15);
       scene.add(slab);
 
-      // 后墙（点击热区主体）
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.22, TOWER_D - 0.4),
-        new THREE.MeshToonMaterial({ color: f.color })
-      );
-      body.position.set(0, yBase + FLOOR_H / 2, -0.2);
-      body.castShadow = true;
-      body.receiveShadow = true;
+      const bodyMat = new THREE.MeshToonMaterial({ color: f.color });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.22, TOWER_D), bodyMat);
+      body.position.set(0, yBase + FLOOR_H / 2, 0);
       body.userData = { floorId: f.id, isWc: false };
       scene.add(body);
       clickableMeshes.push(body);
+      floorMaterials[f.id] = bodyMat;
 
-      // 半透明前玻璃窗（不挡点击）
-      const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.3, FLOOR_H - 0.35, 0.08), matGlass);
-      frontGlass.position.set(0, yBase + FLOOR_H / 2, TOWER_D / 2 - 0.05);
-      frontGlass.raycast = () => {};
-      scene.add(frontGlass);
-
-      // 选中描边
       const border = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(TOWER_W + 0.14, FLOOR_H - 0.12, TOWER_D + 0.14)),
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(TOWER_W + 0.16, FLOOR_H - 0.1, TOWER_D + 0.16)),
         new THREE.LineBasicMaterial({ color: 0xebd08e, transparent: true, opacity: 0 })
       );
-      border.position.set(0, yBase + FLOOR_H / 2, 0);
+      border.position.copy(body.position);
       scene.add(border);
       floorBorders[f.id] = border;
 
-      // 室内办公桌 + 室内有手有脚人物（z 严格在玻璃内侧）
-      const desk = new THREE.Mesh(
-        new THREE.BoxGeometry(1.4, 0.48, 0.65),
-        new THREE.MeshToonMaterial({ color: 0x4c3a2b })
-      );
-      desk.position.set(-0.9, yBase + 0.35, TOWER_D / 2 - 0.95);
-      scene.add(desk);
+      // 员工站位（前方露台上，明显有手有脚）
+      floorStaffMeshes[f.id] = [];
+      const count = f.staff.length;
+      f.staff.forEach((s, idx) => {
+        const xPos = count === 1 ? 0 : (idx === 0 ? -1.45 : 1.45);
+        const person = createLimbedStaff(s.shirt, xPos, yBase + 0.05, TOWER_D / 2 + 0.48);
+        scene.add(person);
+        floorStaffMeshes[f.id].push(person);
+      });
 
-      scene.add(createLimbedStaff(f.accent, -1.5, yBase + 0.12, TOWER_D / 2 - 0.62));
-      if (f.id !== "f5") {
-        scene.add(createLimbedStaff(0x38bdf8, 1.35, yBase + 0.12, TOWER_D / 2 - 0.62));
-      }
+      // 楼层当前任务头顶牌
+      const spriteMat = new THREE.SpriteMaterial({
+        map: createDoingTexture(`${f.no} ${f.name}`, f.staff[0]?.doing || f.note),
+        transparent: true
+      });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(4.8, 1.2, 1);
+      sprite.position.set(0, yBase + FLOOR_H + 0.85, TOWER_D / 2 + 0.55);
+      sprite.visible = false;
+      scene.add(sprite);
+      floorSignSprites[f.id] = sprite;
 
       // 状态灯球
       const orb = new THREE.Mesh(
         new THREE.SphereGeometry(0.2, 12, 12),
         new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.status] || 0x34d399 })
       );
-      orb.position.set(TOWER_W / 2 - 0.45, yBase + FLOOR_H - 0.52, TOWER_D / 2 + 0.12);
+      orb.position.set(TOWER_W / 2 - 0.45, yBase + FLOOR_H - 0.52, TOWER_D / 2 + 0.16);
       scene.add(orb);
       statusOrbs[f.id] = orb;
 
-      // 右侧独立 WC 模块
+      // 右侧 WC
       const wcBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, FLOOR_H - 0.24, 2.2), matWc);
       wcBox.position.set(TOWER_W / 2 + 0.7, yBase + FLOOR_H / 2, 0);
-      wcBox.castShadow = true;
       wcBox.userData = { floorId: f.id, isWc: true };
       scene.add(wcBox);
       clickableMeshes.push(wcBox);
@@ -634,7 +651,21 @@
       });
     }
 
-    // 点击射线
+    function syncSignSprites() {
+      floors.forEach((f) => {
+        const sp = floorSignSprites[f.id];
+        if (!sp) return;
+        const first = f.staff[0];
+        sp.material.map.dispose();
+        sp.material.map = createDoingTexture(
+          `${f.no} · ${first ? first.name : f.name}`,
+          first ? first.doing : f.note
+        );
+        sp.material.needsUpdate = true;
+      });
+    }
+
+    // 射线点击
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -648,7 +679,7 @@
       const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (hits.length > 0) {
         const { floorId, isWc } = hits[0].object.userData;
-        selectUnit(floorId, isWc);
+        selectUnit(floorId, isWc, true);
       }
     });
 
@@ -656,30 +687,50 @@
     function renderFloorNav() {
       const nav = document.getElementById("floorNav");
       nav.innerHTML = [...floors].reverse().map(f => `
-        <button class="fbtn ${selected.floorId === f.id ? "active" : ""}" onclick="window.__select('${f.id}', false)">${f.no}</button>
+        <button class="fbtn ${selected.floorId === f.id ? "active" : ""}" onclick="window.__select('${f.id}', false, true)">${f.no}</button>
       `).join("");
     }
 
-    function selectUnit(floorId, isWc = false) {
+    function focusFloorCamera(f) {
+      const yCenter = f.level * FLOOR_H + FLOOR_H / 2;
+      desiredTarget = new THREE.Vector3(0, yCenter, 0.3);
+      desiredCamPos = new THREE.Vector3(4.5, yCenter + 2.2, 11.2);
+    }
+
+    function selectUnit(floorId, isWc = false, zoomToFloor = false) {
       selected = { floorId, isWc };
-      drawerCollapsed = false;
       const f = floors.find(x => x.id === floorId);
 
       floors.forEach(x => {
-        floorBorders[x.id].material.opacity = (x.id === floorId && !isWc) ? 1 : 0;
-        wcBorders[x.id].material.opacity = (x.id === floorId && isWc) ? 1 : 0;
+        const isCurrent = x.id === floorId;
+        floorBorders[x.id].material.opacity = (isCurrent && !isWc) ? 1 : 0;
+        wcBorders[x.id].material.opacity = (isCurrent && isWc) ? 1 : 0;
+        floorMaterials[x.id].color.setHex(isCurrent ? x.color : 0x101827);
+        floorSignSprites[x.id].visible = isCurrent && !isWc;
+        floorStaffMeshes[x.id].forEach(p => {
+          const s = isCurrent ? 1.18 : 0.85;
+          p.scale.set(s, s, s);
+        });
       });
 
       targetElevatorY = f.level * FLOOR_H + 1.15;
+      if (zoomToFloor) focusFloorCamera(f);
+
       renderFloorNav();
       renderDrawer();
     }
     window.__select = selectUnit;
 
+    function applyCollapseUI() {
+      const drawer = document.getElementById("drawer");
+      const btn = document.getElementById("btnFold");
+      drawer.classList.toggle("collapsed", drawerCollapsed);
+      if (btn) btn.textContent = drawerCollapsed ? "展开" : "收起";
+    }
+
     function renderDrawer() {
       const f = floors.find(x => x.id === selected.floorId);
       const drawer = document.getElementById("drawer");
-      drawer.classList.toggle("collapsed", drawerCollapsed);
 
       if (selected.isWc) {
         const wcStatuses = ["空闲", "占用中", "清洁中"];
@@ -699,7 +750,7 @@
           <div class="drawer-body">
             <textarea class="note" id="wcNote">${f.wc.note}</textarea>
             <div class="actions">
-              <button class="btn" onclick="window.__select('${f.id}', false)">返回 ${f.no} 办公区</button>
+              <button class="btn" onclick="window.__select('${f.id}', false, true)">返回 ${f.no} 看员工</button>
             </div>
           </div>
         `;
@@ -721,11 +772,15 @@
             </div>
           </div>
           <div class="drawer-body">
-            <div class="roster">
-              ${f.roles.map(r => `
-                <div class="roster-card">
-                  <div class="roster-top"><span>${r.lead}</span><span class="pill">${r.tag}</span></div>
-                  <div class="roster-sub">${r.desc}</div>
+            <div class="staff-live">
+              ${f.staff.map((st, i) => `
+                <div class="staff-row">
+                  <div class="staff-top">
+                    <span>${st.name}</span>
+                    <span class="pill">${st.tag}</span>
+                  </div>
+                  <div class="staff-doing">正在干嘛：${st.doing}</div>
+                  <input class="staff-input" data-sidx="${i}" value="${st.doing}" placeholder="修改该员工当前在干嘛..." />
                 </div>
               `).join("")}
             </div>
@@ -733,11 +788,20 @@
             <div class="actions">
               <button class="btn btn-gold" id="copyPrimary">复制派工口令</button>
               <button class="btn" id="copyLead">复制兜底口令</button>
-              <button class="btn" onclick="window.__select('${f.id}', true)">看 ${f.no} WC</button>
+              <button class="btn" onclick="window.__select('${f.id}', true, false)">看 ${f.no} WC</button>
             </div>
           </div>
         `;
         document.getElementById("floorStatus").addEventListener("change", e => { f.status = e.target.value; saveFloors(); showToast(`${f.no} 状态已更新`); });
+        document.querySelectorAll(".staff-input").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const idx = Number(e.target.dataset.sidx);
+            f.staff[idx].doing = e.target.value;
+            saveFloors();
+            const row = e.target.closest(".staff-row");
+            if (row) row.querySelector(".staff-doing").textContent = `正在干嘛：${e.target.value}`;
+          });
+        });
         document.getElementById("floorNote").addEventListener("input", e => { f.note = e.target.value; saveFloors(); });
         document.getElementById("copyPrimary").addEventListener("click", () => copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`));
         document.getElementById("copyLead").addEventListener("click", () => copyText(`${f.cmdLead}\n当前备注：${f.note}`, `已复制 ${f.no} 兜底口令`));
@@ -745,9 +809,9 @@
 
       document.getElementById("btnFold").addEventListener("click", () => {
         drawerCollapsed = !drawerCollapsed;
-        drawer.classList.toggle("collapsed", drawerCollapsed);
-        document.getElementById("btnFold").textContent = drawerCollapsed ? "展开" : "收起";
+        applyCollapseUI();
       });
+      applyCollapseUI();
     }
 
     document.getElementById("btnAuto").addEventListener("click", (e) => {
@@ -756,17 +820,16 @@
       showToast(controls.autoRotate ? "已开启自动旋转" : "已暂停自动旋转");
     });
 
-    document.getElementById("btnResetView").addEventListener("click", () => {
-      camera.position.copy(DEFAULT_CAM_POS);
-      controls.target.copy(DEFAULT_TARGET);
-      controls.update();
-      showToast("视角已复位");
+    document.getElementById("btnOverview").addEventListener("click", () => {
+      desiredCamPos = OVERVIEW_POS.clone();
+      desiredTarget = OVERVIEW_TARGET.clone();
+      showToast("已切回整栋楼视角");
     });
 
     document.getElementById("btnResetData").addEventListener("click", () => {
       floors = structuredClone(DEFAULT_FLOORS);
       saveFloors();
-      selectUnit(selected.floorId, selected.isWc);
+      selectUnit(selected.floorId, selected.isWc, false);
       showToast("已恢复默认数据");
     });
 
@@ -782,8 +845,17 @@
       const t = clock.getElapsedTime();
       elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.1;
 
+      if (desiredCamPos && desiredTarget) {
+        camera.position.lerp(desiredCamPos, 0.08);
+        controls.target.lerp(desiredTarget, 0.08);
+        if (camera.position.distanceTo(desiredCamPos) < 0.08 && controls.target.distanceTo(desiredTarget) < 0.08) {
+          desiredCamPos = null;
+          desiredTarget = null;
+        }
+      }
+
       staffGroups.forEach((g) => {
-        const swing = Math.sin(t * 3 + g.userData.phase) * 0.16;
+        const swing = Math.sin(t * 3.2 + g.userData.phase) * 0.24;
         g.userData.armL.rotation.x = swing;
         g.userData.armR.rotation.x = -swing;
       });
@@ -793,7 +865,8 @@
     }
 
     syncStatusLights();
-    selectUnit("f5", false);
+    syncSignSprites();
+    selectUnit("f5", false, false);
     animate();
   </script>
 </body>
