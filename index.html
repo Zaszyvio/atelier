@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1629" />
-  <title>ATELIER · 3D 琉璃秘境塔楼</title>
+  <meta name="theme-color" content="#0c1526" />
+  <title>ATELIER TOWER · 3D 办公楼</title>
   <style>
     :root {
-      --panel: rgba(14, 24, 44, 0.88);
-      --panel-2: rgba(24, 39, 68, 0.86);
-      --gold: #f0d28a;
-      --gold-soft: rgba(240, 210, 138, 0.45);
+      --panel: rgba(13, 22, 40, 0.9);
+      --panel-2: rgba(22, 35, 62, 0.88);
+      --gold: #ebd08e;
+      --gold-line: rgba(235, 208, 142, 0.36);
       --jade: #47e5d0;
-      --text: #f7f4eb;
-      --muted: #b8c4d9;
+      --text: #f5f7fb;
+      --muted: #a6b4cc;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +21,7 @@
     html, body {
       margin: 0;
       height: 100%;
-      background: #0d1629;
+      background: #0c1526;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
       overflow: hidden;
@@ -36,13 +36,12 @@
       touch-action: none;
     }
 
-    /* 顶部栏 */
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 20;
       padding: 10px 12px;
-      background: linear-gradient(180deg, rgba(10, 18, 34, 0.92), rgba(10, 18, 34, 0.0));
+      background: linear-gradient(180deg, rgba(10, 17, 32, 0.9), rgba(10, 17, 32, 0));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -57,32 +56,25 @@
       gap: 7px;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: var(--gold);
-      text-shadow: 0 2px 10px rgba(0,0,0,0.65);
     }
     .brand i {
-      width: 8px; height: 8px;
-      transform: rotate(45deg);
+      width: 7px; height: 7px;
+      border-radius: 50%;
       background: var(--jade);
-      box-shadow: 0 0 10px var(--jade);
       display: inline-block;
     }
-    .sub {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 2px;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.7);
-    }
+    .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
     .actions-top { display: flex; gap: 6px; align-items: center; }
 
     .btn {
-      border: 1px solid var(--gold-soft);
-      background: rgba(16, 28, 52, 0.78);
+      border: 1px solid var(--gold-line);
+      background: rgba(16, 27, 49, 0.82);
       backdrop-filter: blur(10px);
       color: var(--text);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 6px 9px;
       font-size: 11px;
       font-weight: 700;
@@ -91,12 +83,11 @@
     }
     .btn:active { transform: scale(0.96); }
     .btn-gold {
-      background: linear-gradient(135deg, rgba(240, 210, 138, 0.3), rgba(71, 229, 208, 0.16));
+      background: rgba(235, 208, 142, 0.2);
       border-color: var(--gold);
-      color: #fff6d8;
+      color: #fff4d4;
     }
 
-    /* 左侧楼层快速跳转 */
     .floor-nav {
       position: fixed;
       left: 10px;
@@ -108,11 +99,11 @@
       gap: 6px;
     }
     .fbtn {
-      width: 38px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid rgba(240, 210, 138, 0.35);
-      background: rgba(12, 22, 42, 0.78);
+      width: 36px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-line);
+      background: rgba(13, 22, 40, 0.82);
       backdrop-filter: blur(8px);
       color: var(--muted);
       font-size: 11px;
@@ -121,12 +112,10 @@
     }
     .fbtn.active {
       border-color: var(--gold);
-      color: #fff5d6;
-      background: rgba(240, 210, 138, 0.24);
-      box-shadow: 0 0 12px rgba(240, 210, 138, 0.28);
+      color: #fff4d4;
+      background: rgba(235, 208, 142, 0.24);
     }
 
-    /* 底部可折叠派工面板 */
     .drawer {
       position: fixed;
       left: 10px; right: 10px; bottom: 10px;
@@ -135,11 +124,10 @@
       margin: 0 auto;
       background: var(--panel);
       backdrop-filter: blur(14px);
-      border: 1px solid var(--gold-soft);
-      border-radius: 16px;
+      border: 1px solid var(--gold-line);
+      border-radius: 15px;
       padding: 12px 14px;
-      box-shadow: 0 16px 38px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(71,229,208,0.12);
-      transition: transform 0.28s ease;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
     .drawer.collapsed .drawer-body { display: none; }
 
@@ -157,7 +145,7 @@
     select.status-sel {
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--gold-soft);
+      border: 1px solid var(--gold-line);
       border-radius: 8px;
       padding: 5px 7px;
       font-size: 11px;
@@ -169,12 +157,12 @@
       display: grid;
       gap: 6px;
       margin-bottom: 8px;
-      max-height: 110px;
+      max-height: 108px;
       overflow-y: auto;
     }
     .roster-card {
       background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 7px 10px;
     }
@@ -191,18 +179,18 @@
       border-radius: 999px;
       background: rgba(71, 229, 208, 0.14);
       color: #9bf6ea;
-      border: 1px solid rgba(71, 229, 208, 0.35);
+      border: 1px solid rgba(71, 229, 208, 0.32);
     }
     .roster-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     textarea.note {
       width: 100%;
-      min-height: 48px;
-      max-height: 84px;
+      min-height: 46px;
+      max-height: 80px;
       resize: vertical;
       background: rgba(8, 14, 26, 0.85);
       color: var(--text);
-      border: 1px solid rgba(240, 210, 138, 0.28);
+      border: 1px solid var(--gold-line);
       border-radius: 9px;
       padding: 7px 9px;
       font-size: 12px;
@@ -219,9 +207,9 @@
     .toast {
       position: fixed;
       left: 50%;
-      top: 58px;
-      transform: translateX(-50%) translateY(-10px);
-      background: rgba(14, 24, 44, 0.96);
+      top: 56px;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(13, 22, 40, 0.96);
       color: var(--gold);
       border: 1px solid var(--gold);
       padding: 7px 14px;
@@ -241,8 +229,8 @@
 
   <header class="topbar">
     <div>
-      <div class="brand"><i></i>ATELIER · 3D 琉璃塔</div>
-      <div class="sub">单指旋转 · 双指缩放 · 点楼层/WC 派工</div>
+      <div class="brand"><i></i>ATELIER TOWER</div>
+      <div class="sub">拖动旋转 · 双指缩放 · 点楼层/WC 派工</div>
     </div>
     <div class="actions-top">
       <button class="btn" id="btnAuto">自动旋转</button>
@@ -270,12 +258,12 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    const STORAGE_KEY = "atelier_3d_cartoon_v1";
+    const STORAGE_KEY = "atelier_3d_clean_v1";
 
     const DEFAULT_FLOORS = [
       {
         id: "f1", no: "1F", level: 0, name: "休息与茶水层", status: "进行中",
-        color: 0x264666, accent: 0xf0d28a,
+        color: 0x223b56, accent: 0xebd08e,
         summary: "咖啡吧 · 复盘沙发 · 进门补给",
         note: "高强度改稿后在 1F 补给与短休，写下复盘结论再坐电梯上楼。",
         roles: [
@@ -288,7 +276,7 @@
       },
       {
         id: "f2", no: "2F", level: 1, name: "网页项目层", status: "进行中",
-        color: 0x1d4368, accent: 0x47e5d0,
+        color: 0x1b3a59, accent: 0x47e5d0,
         summary: "前端组长（兜底）· 后端组长（兜底）· 员工工位",
         note: "当前重点：落地页结构、交互动效与表单联调。",
         roles: [
@@ -301,7 +289,7 @@
       },
       {
         id: "f3", no: "3F", level: 2, name: "视频项目层", status: "进行中",
-        color: 0x3b2c63, accent: 0xf4b6c2,
+        color: 0x32284d, accent: 0xf4b6c2,
         summary: "策划组长（兜底）· 制作组长（兜底）· 员工工位",
         note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
         roles: [
@@ -314,7 +302,7 @@
       },
       {
         id: "f4", no: "4F", level: 3, name: "App 项目层", status: "待验收",
-        color: 0x1a4f59, accent: 0x47e5d0,
+        color: 0x19434d, accent: 0x47e5d0,
         summary: "产品组长（兜底）· 开发组长（兜底）· 员工工位",
         note: "当前重点：Android 布局适配、异常提示与发版检查。",
         roles: [
@@ -327,7 +315,7 @@
       },
       {
         id: "f5", no: "5F", level: 4, name: "总经理层", status: "进行中",
-        color: 0x2c3c5c, accent: 0xf0d28a,
+        color: 0x263552, accent: 0xebd08e,
         summary: "顶层 GM 办公室 · 跨项目排期与终审",
         note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
         roles: [
@@ -387,114 +375,171 @@
 
     // ==================== Three.js 场景 ====================
     const canvas = document.getElementById("scene");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f1b33);
-    scene.fog = new THREE.Fog(0x0f1b33, 26, 60);
+    scene.background = new THREE.Color(0x0c1526);
+    scene.fog = new THREE.Fog(0x0c1526, 28, 62);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
-    const DEFAULT_CAM_POS = new THREE.Vector3(14, 13, 18);
-    const DEFAULT_TARGET = new THREE.Vector3(0, 6.2, 0);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
+    const DEFAULT_CAM_POS = new THREE.Vector3(13.5, 11.8, 19.5);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 6.4, 0);
     camera.position.copy(DEFAULT_CAM_POS);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(DEFAULT_TARGET);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 8;
+    controls.minDistance = 9;
     controls.maxDistance = 34;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.autoRotate = false;
-    controls.autoRotateSpeed = 0.8;
+    controls.autoRotateSpeed = 0.7;
     controls.update();
 
-    // 灯光（原神风：暖金主光 + 琉璃青补光）
-    scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x1b2438, 0.95));
-
-    const sun = new THREE.DirectionalLight(0xffe7b8, 1.35);
-    sun.position.set(12, 22, 14);
+    scene.add(new THREE.HemisphereLight(0xc7dcfb, 0x182236, 1.0));
+    const sun = new THREE.DirectionalLight(0xffe7b8, 1.3);
+    sun.position.set(12, 24, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x47e5d0, 0.65);
-    rim.position.set(-14, 10, -12);
+    const rim = new THREE.DirectionalLight(0x47e5d0, 0.55);
+    rim.position.set(-14, 12, -12);
     scene.add(rim);
 
-    // 浮空底座与云海圆台
-    const groundMat = new THREE.MeshToonMaterial({ color: 0x16243d });
-    const ground = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 9.2, 1.0, 24), groundMat);
-    ground.position.y = -0.5;
+    // 干净地面
+    const ground = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 9.0, 0.6, 32),
+      new THREE.MeshToonMaterial({ color: 0x142036 })
+    );
+    ground.position.y = -0.3;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const goldRing = new THREE.Mesh(
-      new THREE.TorusGeometry(8.1, 0.12, 12, 48),
-      new THREE.MeshToonMaterial({ color: 0xf0d28a, emissive: 0x6b501a, emissiveIntensity: 0.4 })
-    );
-    goldRing.rotation.x = Math.PI / 2;
-    goldRing.position.y = 0.02;
-    scene.add(goldRing);
-
-    // 卡通大楼主体
     const FLOOR_H = 2.4;
     const TOWER_W = 7.4;
     const TOWER_D = 4.6;
+    const TOTAL_H = FLOOR_H * 5;
+
     const clickableMeshes = [];
     const statusOrbs = {};
     const wcOrbs = {};
-    const floorHighlights = {};
-    const wcHighlights = {};
+    const floorBorders = {};
+    const wcBorders = {};
     const staffGroups = [];
 
-    const matGold = new THREE.MeshToonMaterial({ color: 0xf0d28a, emissive: 0x4d3812, emissiveIntensity: 0.25 });
-    const matRoof = new THREE.MeshToonMaterial({ color: 0xd4a94f, emissive: 0x3b2a0c, emissiveIntensity: 0.2 });
-    const matGlass = new THREE.MeshToonMaterial({ color: 0x65d6ff, transparent: true, opacity: 0.28 });
-    const matWcWall = new THREE.MeshToonMaterial({ color: 0x162b45 });
+    const matGold = new THREE.MeshToonMaterial({ color: 0xebd08e });
+    const matGlass = new THREE.MeshToonMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.16, depthWrite: false });
+    const matWc = new THREE.MeshToonMaterial({ color: 0x152840 });
 
-    // 电梯井（左侧）
+    // 完整贯通 1F~5F 电梯井（高度严格匹配 TOTAL_H）
+    const shaftX = -TOWER_W / 2 - 0.65;
     const shaft = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, FLOOR_H * 5, 1.3),
-      new THREE.MeshToonMaterial({ color: 0x0b1324, transparent: true, opacity: 0.72 })
+      new THREE.BoxGeometry(1.1, TOTAL_H, 1.35),
+      new THREE.MeshToonMaterial({ color: 0x0a111f, transparent: true, opacity: 0.82 })
     );
-    shaft.position.set(-TOWER_W / 2 - 0.65, FLOOR_H * 2.5, 0);
+    shaft.position.set(shaftX, TOTAL_H / 2, 0);
     scene.add(shaft);
 
     const elevatorCab = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 1.75, 1.05),
-      new THREE.MeshToonMaterial({ color: 0x47e5d0, emissive: 0x197a6e, emissiveIntensity: 0.65, transparent: true, opacity: 0.85 })
+      new THREE.BoxGeometry(0.92, 1.7, 1.08),
+      new THREE.MeshToonMaterial({ color: 0x47e5d0, emissive: 0x176b61, emissiveIntensity: 0.65, transparent: true, opacity: 0.88 })
     );
-    elevatorCab.position.set(-TOWER_W / 2 - 0.65, FLOOR_H * 4 + 1.1, 0);
+    elevatorCab.position.set(shaftX, TOTAL_H - 1.25, 0);
     scene.add(elevatorCab);
-
     let targetElevatorY = elevatorCab.position.y;
 
-    function createCartoonStaff(colorHex, x, y, z) {
+    // 屋顶招牌板（替换尖顶）
+    function createSignTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#101a2e";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#ebd08e";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.fillStyle = "#f7e6b5";
+      ctx.font = "800 54px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ATELIER TOWER", c.width / 2, c.height / 2 + 2);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 1.25, 0.34),
+      [
+        matGold,
+        matGold,
+        matGold,
+        matGold,
+        new THREE.MeshBasicMaterial({ map: createSignTexture() }),
+        new THREE.MeshBasicMaterial({ map: createSignTexture() })
+      ]
+    );
+    signBoard.position.set(0, TOTAL_H + 0.95, 0);
+    signBoard.castShadow = true;
+    scene.add(signBoard);
+
+    // 屋顶支架柱
+    [-2.0, 2.0].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.22), matGold);
+      post.position.set(px, TOTAL_H + 0.25, 0);
+      scene.add(post);
+    });
+
+    // 有手有脚的卡通人物（严格放在室内地板上）
+    function createLimbedStaff(shirtColor, x, yBase, z) {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.18, 0.34, 4, 8),
-        new THREE.MeshToonMaterial({ color: colorHex })
-      );
-      body.position.y = 0.36;
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.19, 12, 10),
-        new THREE.MeshToonMaterial({ color: 0xf6cfb0 })
-      );
-      head.position.y = 0.82;
+      const skinMat = new THREE.MeshToonMaterial({ color: 0xf4c7a3 });
+      const shirtMat = new THREE.MeshToonMaterial({ color: shirtColor });
+      const pantsMat = new THREE.MeshToonMaterial({ color: 0x1e293b });
+      const hairMat = new THREE.MeshToonMaterial({ color: 0x161f30 });
+
+      // 左腿 / 右腿
+      const legGeo = new THREE.BoxGeometry(0.12, 0.38, 0.12);
+      const legL = new THREE.Mesh(legGeo, pantsMat);
+      legL.position.set(-0.1, 0.19, 0);
+      const legR = new THREE.Mesh(legGeo, pantsMat);
+      legR.position.set(0.1, 0.19, 0);
+
+      // 躯干
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.46, 0.22), shirtMat);
+      torso.position.set(0, 0.58, 0);
+
+      // 左臂 / 右臂
+      const armGeo = new THREE.BoxGeometry(0.1, 0.36, 0.1);
+      const armL = new THREE.Mesh(armGeo, shirtMat);
+      armL.position.set(-0.26, 0.6, 0);
+      armL.rotation.z = 0.14;
+      const armR = new THREE.Mesh(armGeo, shirtMat);
+      armR.position.set(0.26, 0.6, 0);
+      armR.rotation.z = -0.14;
+
+      // 头与发
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), skinMat);
+      head.position.set(0, 1.0, 0);
       const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.20, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62),
-        new THREE.MeshToonMaterial({ color: 0x1a2234 })
+        new THREE.SphereGeometry(0.19, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6),
+        hairMat
       );
-      hair.position.y = 0.85;
-      g.add(body, head, hair);
-      g.position.set(x, y, z);
-      g.userData.baseY = y;
+      hair.position.set(0, 1.03, 0);
+
+      g.add(legL, legR, torso, armL, armR, head, hair);
+      g.position.set(x, yBase, z);
+      g.userData.baseY = yBase;
       g.userData.phase = Math.random() * Math.PI * 2;
+      g.userData.armL = armL;
+      g.userData.armR = armR;
       staffGroups.push(g);
       return g;
     }
@@ -502,129 +547,85 @@
     floors.forEach((f) => {
       const yBase = f.level * FLOOR_H;
 
-      // 楼层主体
-      const box = new THREE.Mesh(
-        new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.22, TOWER_D),
+      // 地板与天花板（实体室内）
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W + 0.35, 0.22, TOWER_D + 0.35), matGold);
+      slab.position.set(0, yBase + FLOOR_H - 0.08, 0);
+      slab.castShadow = true;
+      scene.add(slab);
+
+      // 后墙（点击热区主体）
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.22, TOWER_D - 0.4),
         new THREE.MeshToonMaterial({ color: f.color })
       );
-      box.position.set(0, yBase + FLOOR_H / 2, 0);
-      box.castShadow = true;
-      box.receiveShadow = true;
-      box.userData = { floorId: f.id, isWc: false };
-      scene.add(box);
-      clickableMeshes.push(box);
+      body.position.set(0, yBase + FLOOR_H / 2, -0.2);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      body.userData = { floorId: f.id, isWc: false };
+      scene.add(body);
+      clickableMeshes.push(body);
 
-      // 选中金框高亮
-      const hl = new THREE.Mesh(
-        new THREE.BoxGeometry(TOWER_W + 0.16, FLOOR_H - 0.08, TOWER_D + 0.16),
-        new THREE.MeshBasicMaterial({ color: 0xf0d28a, wireframe: true, transparent: true, opacity: 0 })
+      // 半透明前玻璃窗（不挡点击）
+      const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.3, FLOOR_H - 0.35, 0.08), matGlass);
+      frontGlass.position.set(0, yBase + FLOOR_H / 2, TOWER_D / 2 - 0.05);
+      frontGlass.raycast = () => {};
+      scene.add(frontGlass);
+
+      // 选中描边
+      const border = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(TOWER_W + 0.14, FLOOR_H - 0.12, TOWER_D + 0.14)),
+        new THREE.LineBasicMaterial({ color: 0xebd08e, transparent: true, opacity: 0 })
       );
-      hl.position.copy(box.position);
-      scene.add(hl);
-      floorHighlights[f.id] = hl;
+      border.position.set(0, yBase + FLOOR_H / 2, 0);
+      scene.add(border);
+      floorBorders[f.id] = border;
 
-      // 金边飞檐腰线
-      const cornice = new THREE.Mesh(
-        new THREE.BoxGeometry(TOWER_W + 0.6, 0.2, TOWER_D + 0.6),
-        matGold
-      );
-      cornice.position.set(0, yBase + FLOOR_H - 0.05, 0);
-      cornice.castShadow = true;
-      scene.add(cornice);
-
-      // 正面玻璃窗带 + 背面窗
-      const frontWin = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.9, 1.15, 0.08), matGlass);
-      frontWin.position.set(0, yBase + 1.25, TOWER_D / 2 + 0.03);
-      scene.add(frontWin);
-
-      const backWin = frontWin.clone();
-      backWin.position.z = -TOWER_D / 2 - 0.03;
-      scene.add(backWin);
-
-      // 室内卡通办公桌与小人（从玻璃外隐约可见，并分布在阳台/窗前）
+      // 室内办公桌 + 室内有手有脚人物（z 严格在玻璃内侧）
       const desk = new THREE.Mesh(
-        new THREE.BoxGeometry(1.5, 0.35, 0.7),
-        new THREE.MeshToonMaterial({ color: 0x4b382a })
+        new THREE.BoxGeometry(1.4, 0.48, 0.65),
+        new THREE.MeshToonMaterial({ color: 0x4c3a2b })
       );
-      desk.position.set(-1.1 + (f.level % 2) * 0.5, yBase + 0.25, TOWER_D / 2 - 0.7);
+      desk.position.set(-0.9, yBase + 0.35, TOWER_D / 2 - 0.95);
       scene.add(desk);
 
-      scene.add(createCartoonStaff(f.accent, -1.2, yBase + 0.05, TOWER_D / 2 + 0.45));
+      scene.add(createLimbedStaff(f.accent, -1.5, yBase + 0.12, TOWER_D / 2 - 0.62));
       if (f.id !== "f5") {
-        scene.add(createCartoonStaff(0x38bdf8, 1.1, yBase + 0.05, TOWER_D / 2 + 0.45));
+        scene.add(createLimbedStaff(0x38bdf8, 1.35, yBase + 0.12, TOWER_D / 2 - 0.62));
       }
 
-      // 状态灯球（正面右上角）
+      // 状态灯球
       const orb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.22, 12, 12),
+        new THREE.SphereGeometry(0.2, 12, 12),
         new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.status] || 0x34d399 })
       );
-      orb.position.set(TOWER_W / 2 - 0.55, yBase + FLOOR_H - 0.55, TOWER_D / 2 + 0.28);
+      orb.position.set(TOWER_W / 2 - 0.45, yBase + FLOOR_H - 0.52, TOWER_D / 2 + 0.12);
       scene.add(orb);
       statusOrbs[f.id] = orb;
 
       // 右侧独立 WC 模块
-      const wcBox = new THREE.Mesh(
-        new THREE.BoxGeometry(1.35, FLOOR_H - 0.24, 2.2),
-        matWcWall
-      );
-      wcBox.position.set(TOWER_W / 2 + 0.72, yBase + FLOOR_H / 2, 0);
+      const wcBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, FLOOR_H - 0.24, 2.2), matWc);
+      wcBox.position.set(TOWER_W / 2 + 0.7, yBase + FLOOR_H / 2, 0);
       wcBox.castShadow = true;
       wcBox.userData = { floorId: f.id, isWc: true };
       scene.add(wcBox);
       clickableMeshes.push(wcBox);
 
-      const wcHl = new THREE.Mesh(
-        new THREE.BoxGeometry(1.48, FLOOR_H - 0.1, 2.34),
-        new THREE.MeshBasicMaterial({ color: 0x47e5d0, wireframe: true, transparent: true, opacity: 0 })
+      const wcBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.42, FLOOR_H - 0.14, 2.32)),
+        new THREE.LineBasicMaterial({ color: 0x47e5d0, transparent: true, opacity: 0 })
       );
-      wcHl.position.copy(wcBox.position);
-      scene.add(wcHl);
-      wcHighlights[f.id] = wcHl;
+      wcBorder.position.copy(wcBox.position);
+      scene.add(wcBorder);
+      wcBorders[f.id] = wcBorder;
 
       const wcOrb = new THREE.Mesh(
         new THREE.SphereGeometry(0.16, 10, 10),
         new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.wc.status] || 0x34d399 })
       );
-      wcOrb.position.set(TOWER_W / 2 + 1.45, yBase + FLOOR_H - 0.65, 0);
+      wcOrb.position.set(TOWER_W / 2 + 1.4, yBase + FLOOR_H - 0.6, 0);
       scene.add(wcOrb);
       wcOrbs[f.id] = wcOrb;
     });
-
-    // 顶层原神风翘角琉璃屋顶
-    const roofY = FLOOR_H * 5;
-    const roofCone = new THREE.Mesh(
-      new THREE.ConeGeometry(6.2, 2.5, 4),
-      matRoof
-    );
-    roofCone.rotation.y = Math.PI / 4;
-    roofCone.scale.set(1.06, 1, 0.76);
-    roofCone.position.set(0, roofY + 1.35, 0);
-    roofCone.castShadow = true;
-    scene.add(roofCone);
-
-    const spire = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.42, 0),
-      new THREE.MeshToonMaterial({ color: 0x47e5d0, emissive: 0x1aa896, emissiveIntensity: 0.9 })
-    );
-    spire.position.set(0, roofY + 3.05, 0);
-    scene.add(spire);
-
-    // 飘浮灵光粒子
-    const moteCount = 70;
-    const moteGeo = new THREE.BufferGeometry();
-    const motePos = new Float32Array(moteCount * 3);
-    for (let i = 0; i < moteCount; i++) {
-      motePos[i * 3] = (Math.random() - 0.5) * 18;
-      motePos[i * 3 + 1] = Math.random() * 16;
-      motePos[i * 3 + 2] = (Math.random() - 0.5) * 18;
-    }
-    moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-    const motes = new THREE.Points(
-      moteGeo,
-      new THREE.PointsMaterial({ color: 0xf0d28a, size: 0.16, transparent: true, opacity: 0.8 })
-    );
-    scene.add(motes);
 
     function syncStatusLights() {
       floors.forEach((f) => {
@@ -633,17 +634,14 @@
       });
     }
 
-    // 点击射线检测（区分拖动旋转与轻点）
+    // 点击射线
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
 
-    canvas.addEventListener("pointerdown", (e) => {
-      downPos = { x: e.clientX, y: e.clientY };
-    });
+    canvas.addEventListener("pointerdown", (e) => { downPos = { x: e.clientX, y: e.clientY }; });
     canvas.addEventListener("pointerup", (e) => {
-      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 6) return;
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
@@ -654,7 +652,7 @@
       }
     });
 
-    // ==================== UI 交互 ====================
+    // ==================== UI ====================
     function renderFloorNav() {
       const nav = document.getElementById("floorNav");
       nav.innerHTML = [...floors].reverse().map(f => `
@@ -668,11 +666,11 @@
       const f = floors.find(x => x.id === floorId);
 
       floors.forEach(x => {
-        floorHighlights[x.id].material.opacity = (x.id === floorId && !isWc) ? 0.95 : 0;
-        wcHighlights[x.id].material.opacity = (x.id === floorId && isWc) ? 0.95 : 0;
+        floorBorders[x.id].material.opacity = (x.id === floorId && !isWc) ? 1 : 0;
+        wcBorders[x.id].material.opacity = (x.id === floorId && isWc) ? 1 : 0;
       });
 
-      targetElevatorY = f.level * FLOOR_H + 1.1;
+      targetElevatorY = f.level * FLOOR_H + 1.15;
       renderFloorNav();
       renderDrawer();
     }
@@ -689,7 +687,7 @@
           <div class="drawer-head">
             <div>
               <div class="drawer-title">${f.wc.name}</div>
-              <div class="drawer-sub">${f.no} ${f.name} 配套设施 · 点击标题可折叠</div>
+              <div class="drawer-sub">${f.no} ${f.name} 配套设施</div>
             </div>
             <div class="head-right">
               <select class="status-sel" id="wcStatus">
@@ -778,19 +776,16 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // 动画循环
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-
-      elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.08;
-      spire.rotation.y = t * 1.1;
-      spire.position.y = roofY + 3.05 + Math.sin(t * 2) * 0.14;
-      motes.rotation.y = t * 0.04;
+      elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.1;
 
       staffGroups.forEach((g) => {
-        g.position.y = g.userData.baseY + Math.sin(t * 2.5 + g.userData.phase) * 0.05;
+        const swing = Math.sin(t * 3 + g.userData.phase) * 0.16;
+        g.userData.armL.rotation.x = swing;
+        g.userData.armR.rotation.x = -swing;
       });
 
       controls.update();
