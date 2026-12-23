@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1324" />
-  <title>ATELIER TOWER · 3D 上帝透视办公楼</title>
+  <title>ATELIER TOWER · 3D AI 办公室</title>
   <style>
     :root {
       --panel: rgba(12, 20, 36, 0.92);
@@ -41,7 +41,7 @@
       top: 0; left: 0; right: 0;
       z-index: 20;
       padding: 10px 12px;
-      background: linear-gradient(180deg, rgba(8, 14, 26, 0.9), rgba(8, 14, 26, 0));
+      background: linear-gradient(180deg, rgba(8, 14, 26, 0.92), rgba(8, 14, 26, 0));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -67,7 +67,7 @@
     }
     .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    .actions-top { display: flex; gap: 6px; align-items: center; }
+    .actions-top { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 
     .btn {
       border: 1px solid var(--gold-line);
@@ -75,7 +75,7 @@
       backdrop-filter: blur(10px);
       color: var(--text);
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 6px 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -86,6 +86,11 @@
       background: rgba(231, 203, 139, 0.22);
       border-color: var(--gold);
       color: #fff3d1;
+    }
+    .btn-jade {
+      background: rgba(71, 229, 208, 0.18);
+      border-color: var(--jade);
+      color: #d9fff9;
     }
 
     .floor-nav {
@@ -120,7 +125,7 @@
       position: fixed;
       left: 10px; right: 10px; bottom: 10px;
       z-index: 25;
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
       background: var(--panel);
       backdrop-filter: blur(14px);
@@ -153,11 +158,32 @@
 
     .drawer-body { margin-top: 10px; }
 
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tab {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(10, 17, 30, 0.7);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      border-color: var(--jade);
+      color: #e6fffa;
+      background: rgba(71, 229, 208, 0.16);
+    }
+
     .staff-live {
       display: grid;
       gap: 6px;
       margin-bottom: 8px;
-      max-height: 156px;
+      max-height: 162px;
       overflow-y: auto;
     }
     .staff-row {
@@ -189,10 +215,45 @@
       outline: none;
     }
 
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .kb-col {
+      background: rgba(8, 14, 26, 0.72);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 9px;
+      padding: 6px;
+      min-height: 96px;
+    }
+    .kb-head {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .kb-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(231,203,139,0.22);
+      border-radius: 7px;
+      padding: 5px 6px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .kb-card b { color: var(--jade); display: block; margin-bottom: 2px; }
+
     textarea.note {
       width: 100%;
-      min-height: 42px;
-      max-height: 72px;
+      min-height: 40px;
+      max-height: 68px;
       resize: vertical;
       background: rgba(8, 14, 26, 0.85);
       color: var(--text);
@@ -236,9 +297,10 @@
   <header class="topbar">
     <div>
       <div class="brand"><i></i>ATELIER TOWER</div>
-      <div class="sub">上帝切层透视 · 2F 四房四景 RGB · 拖动旋转</div>
+      <div class="sub">头顶气泡 · 走廊开会 · Kanban · AI Agent 接口</div>
     </div>
     <div class="actions-top">
+      <button class="btn" id="btnMeeting">召集开会</button>
       <button class="btn" id="btnGodView">上帝透视</button>
       <button class="btn" id="btnOverview">整栋楼</button>
       <button class="btn btn-gold" id="btnResetData">重置</button>
@@ -264,7 +326,7 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    const STORAGE_KEY = "atelier_3d_god_4themes_v1";
+    const STORAGE_KEY = "atelier_3d_agent_ready_v1";
 
     const DEFAULT_FLOORS = [
       {
@@ -273,10 +335,10 @@
         summary: "4 人编制 · 咖啡吧台 · L 型沙发 · 茶几零食",
         note: "高强度改稿后在 1F 补给与短休，喝杯咖啡再坐电梯上楼。",
         staff: [
-          { name: "@咖啡师", role: "吧台", shirt: 0x8f5b3a, mode: "work", doing: "萃取拿铁并准备点心", headset: false },
-          { name: "@值班复盘官", role: "统筹", shirt: 0xe7cb8b, mode: "work", doing: "在沙发区整理今日复盘", headset: false },
-          { name: "@补给专员", role: "后勤", shirt: 0x47e5d0, mode: "snack", doing: "清点咖啡豆和曲奇", headset: false },
-          { name: "@午休员工", role: "休整", shirt: 0x60a5fa, mode: "snack", doing: "在茶几旁喝咖啡吃零食", headset: true }
+          { id: "f1_0", name: "@咖啡师", role: "吧台", shirt: 0x8f5b3a, mode: "work", doing: "萃取拿铁并准备点心", headset: false },
+          { id: "f1_1", name: "@值班复盘官", role: "统筹", shirt: 0xe7cb8b, mode: "work", doing: "整理今日复盘", headset: false },
+          { id: "f1_2", name: "@补给专员", role: "后勤", shirt: 0x47e5d0, mode: "snack", doing: "清点咖啡豆和曲奇", headset: false },
+          { id: "f1_3", name: "@午休员工", role: "休整", shirt: 0x60a5fa, mode: "snack", doing: "喝咖啡吃零食", headset: true }
         ],
         cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
         cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
@@ -285,13 +347,13 @@
       {
         id: "f2", no: "2F", level: 1, name: "网页项目层 · 四房四景", status: "进行中",
         floorHex: 0x162033,
-        summary: "R1 六边形灯板 · R2 紫粉三屏 · R3 电路多屏 · R4 洞洞板",
-        note: "四间房均配门、空调、小冰箱、RGB 灯带、独立灯光与对应屏幕机箱。",
+        summary: "R1~R4 独立房 · 头顶气泡 · 可召集走廊开会",
+        note: "已预留 window.ATELIER_AGENT_API，后期可直接接入真实 AI Agent 状态与任务。",
         staff: [
-          { name: "@R1 前端架构", role: "图1灯板", shirt: 0xf97316, mode: "work", doing: "写 React 首屏与动效代码", headset: true },
-          { name: "@R2 动效引擎", role: "图2三屏", shirt: 0xd946ef, mode: "work", doing: "调 Three.js 场景与着色器", headset: true },
-          { name: "@R3 全栈联调", role: "图3多屏", shirt: 0x38bdf8, mode: "work", doing: "看上下屏日志与 API 路由", headset: true },
-          { name: "@R4 部署运维", role: "图4洞洞", shirt: 0xef4444, mode: "work", doing: "改 CI/CD 脚本与边缘缓存", headset: false }
+          { id: "r1", name: "@R1 前端", role: "图1灯板", shirt: 0xf97316, mode: "work", doing: "写 React 首屏动效", headset: true },
+          { id: "r2", name: "@R2 动效", role: "图2三屏", shirt: 0xd946ef, mode: "work", doing: "调 Three.js 着色器", headset: true },
+          { id: "r3", name: "@R3 全栈", role: "图3多屏", shirt: 0x38bdf8, mode: "work", doing: "联调 API 与日志", headset: true },
+          { id: "r4", name: "@R4 运维", role: "图4洞洞", shirt: 0xef4444, mode: "work", doing: "改 CI/CD 缓存", headset: false }
         ],
         cmdPrimary: "@网页项目经理 请按 2F R1~R4 四间房分工派发任务并同步进度。",
         cmdLead: "@R1/@R2/@R3/@R4 针对 2F 卡点直接给出兜底代码与方案。",
@@ -303,11 +365,11 @@
         summary: "5 人编制 · 策划组长 · 制作组长 · 剪辑员工",
         note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
         staff: [
-          { name: "@内容策划组长", role: "兜底", shirt: 0xf0a6ca, mode: "work", doing: "定 3 秒钩子与系列选题", headset: false },
-          { name: "@制作与发布组长", role: "兜底", shirt: 0xf2c96b, mode: "work", doing: "校对成片节奏与封面", headset: true },
-          { name: "@脚本员工", role: "员工", shirt: 0xc084fc, mode: "work", doing: "改写口播分段与反转", headset: false },
-          { name: "@分镜员工", role: "员工", shirt: 0xfb7185, mode: "work", doing: "画竖屏镜头机位表", headset: true },
-          { name: "@字幕剪辑员工", role: "员工", shirt: 0xfbbf24, mode: "snack", doing: "渲染间隙啃薯片", headset: true }
+          { id: "f3_0", name: "@内容策划组长", role: "兜底", shirt: 0xf0a6ca, mode: "work", doing: "定 3 秒钩子选题", headset: false },
+          { id: "f3_1", name: "@制作发布组长", role: "兜底", shirt: 0xf2c96b, mode: "work", doing: "校对节奏与封面", headset: true },
+          { id: "f3_2", name: "@脚本员工", role: "员工", shirt: 0xc084fc, mode: "work", doing: "改写口播分段", headset: false },
+          { id: "f3_3", name: "@分镜员工", role: "员工", shirt: 0xfb7185, mode: "work", doing: "画竖屏机位表", headset: true },
+          { id: "f3_4", name: "@字幕剪辑", role: "员工", shirt: 0xfbbf24, mode: "snack", doing: "渲染间隙吃薯片", headset: true }
         ],
         cmdPrimary: "@视频项目经理 请按 3F 当前状态拆解任务并派给两位组长。",
         cmdLead: "@内容策划组长、@制作与发布组长 针对 3F 卡点直接给出可替换脚本/分镜兜底。",
@@ -319,11 +381,11 @@
         summary: "5 人编制 · 产品组长 · 开发组长 · 测试员工",
         note: "当前重点：Android 布局适配、异常提示与发版检查。",
         staff: [
-          { name: "@产品与界面组长", role: "兜底", shirt: 0x38d9c4, mode: "work", doing: "核对弹窗流程与权限文案", headset: false },
-          { name: "@开发与测试组长", role: "兜底", shirt: 0x6aa8f8, mode: "work", doing: "修崩溃栈与发版清单", headset: true },
-          { name: "@界面布局员工", role: "员工", shirt: 0x2dd4bf, mode: "work", doing: "调折叠屏与刘海边距", headset: false },
-          { name: "@代码实现员工", role: "员工", shirt: 0x60a5fa, mode: "work", doing: "写本地缓存与状态同步", headset: true },
-          { name: "@测试排错员工", role: "员工", shirt: 0xa78bfa, mode: "snack", doing: "抓包等待中吃糖", headset: false }
+          { id: "f4_0", name: "@产品界面组长", role: "兜底", shirt: 0x38d9c4, mode: "work", doing: "核对弹窗权限文案", headset: false },
+          { id: "f4_1", name: "@开发测试组长", role: "兜底", shirt: 0x6aa8f8, mode: "work", doing: "修崩溃栈与清单", headset: true },
+          { id: "f4_2", name: "@界面布局", role: "员工", shirt: 0x2dd4bf, mode: "work", doing: "调折叠屏边距", headset: false },
+          { id: "f4_3", name: "@代码实现", role: "员工", shirt: 0x60a5fa, mode: "work", doing: "写本地缓存同步", headset: true },
+          { id: "f4_4", name: "@测试排错", role: "员工", shirt: 0xa78bfa, mode: "snack", doing: "抓包等待中", headset: false }
         ],
         cmdPrimary: "@App项目经理 请按 4F 当前状态拆解任务并派给两位组长。",
         cmdLead: "@产品与界面组长、@开发与测试组长 针对 4F 卡点直接给出修复代码与验证步骤。",
@@ -335,9 +397,9 @@
         summary: "3 人编制 · 顶层 GM 办公室 · 跨项目排期",
         note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
         staff: [
-          { name: "@项目总经理", role: "拍板", shirt: 0xe7cb8b, mode: "work", doing: "审阅三线排期与兜底方案", headset: false },
-          { name: "@总经理助理", role: "协调", shirt: 0x94a3b8, mode: "work", doing: "汇总各层日报与风险", headset: false },
-          { name: "@商业顾问", role: "参谋", shirt: 0x47e5d0, mode: "work", doing: "校准转化漏斗与优先级", headset: false }
+          { id: "f5_0", name: "@项目总经理", role: "拍板", shirt: 0xe7cb8b, mode: "work", doing: "审阅三线排期", headset: false },
+          { id: "f5_1", name: "@总经理助理", role: "协调", shirt: 0x94a3b8, mode: "work", doing: "汇总日报与风险", headset: false },
+          { id: "f5_2", name: "@商业顾问", role: "参谋", shirt: 0x47e5d0, mode: "work", doing: "校准转化漏斗", headset: false }
         ],
         cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
         cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
@@ -346,7 +408,7 @@
     ];
 
     const STATUS_HEX = {
-      "进行中": 0x34d399, "卡点兜底": 0xfbbf24, "待验收": 0x38bdf8, "已完成": 0xc084fc,
+      "待办": 0x94a3b8, "进行中": 0x34d399, "卡点兜底": 0xfbbf24, "待验收": 0x38bdf8, "已完成": 0xc084fc,
       "空闲": 0x34d399, "占用中": 0xfbbf24, "清洁中": 0x38bdf8
     };
 
@@ -362,11 +424,14 @@
     let floors = loadFloors();
     let selected = { floorId: "f2", isWc: false };
     let drawerCollapsed = true;
+    let drawerTab = "staff"; // staff | kanban
     let godCutaway = true;
+    let isMeeting = false;
 
     function saveFloors() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
       syncStatusLights();
+      refreshAllBadges();
     }
 
     function showToast(msg) {
@@ -374,7 +439,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 1500);
+      window._t = setTimeout(() => el.classList.remove("show"), 1600);
     }
 
     async function copyText(text, label = "已复制") {
@@ -417,7 +482,7 @@
     let desiredCamPos = null;
     let desiredTarget = null;
 
-    scene.add(new THREE.HemisphereLight(0xdcebff, 0x263248, 1.35));
+    scene.add(new THREE.HemisphereLight(0xdcebff, 0x263248, 1.38));
     const keyLight = new THREE.DirectionalLight(0xfff1d0, 1.3);
     keyLight.position.set(14, 28, 20);
     scene.add(keyLight);
@@ -463,15 +528,10 @@
       const c = document.createElement("canvas");
       c.width = 720; c.height = 140;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0e182b";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = "#e7cb8b";
-      ctx.lineWidth = 8;
-      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-      ctx.fillStyle = "#f7e6b5";
-      ctx.font = "800 60px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0e182b"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#e7cb8b"; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.fillStyle = "#f7e6b5"; ctx.font = "800 60px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("ATELIER TOWER", c.width / 2, c.height / 2 + 2);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -495,13 +555,12 @@
         ctx.fillStyle = "rgba(9,15,28,0.65)"; ctx.fillRect(24, 34, 464, 232);
         ctx.fillStyle = "#7dd3fc"; ctx.font = "700 22px monospace";
         ctx.fillText("R1 // HEX-RIG + DUAL-VIEW", 46, 86);
-        ctx.fillStyle = "#fde68a"; ctx.fillText("FPS: 240  GPU: 58°C  SYNC: OK", 46, 138);
+        ctx.fillStyle = "#fde68a"; ctx.fillText("AGENT: READY  GPU: 58°C", 46, 138);
       } else if (mode === "neon") {
         const g = ctx.createLinearGradient(0, 0, 512, 300);
         g.addColorStop(0, "#1d0b36"); g.addColorStop(0.5, "#d946ef"); g.addColorStop(1, "#22d3ee");
         ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
-        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 4;
-        ctx.strokeRect(26, 28, 460, 244);
+        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 4; ctx.strokeRect(26, 28, 460, 244);
         ctx.fillStyle = "#fdf4ff"; ctx.font = "700 24px monospace";
         ctx.fillText("R2 // TRIPLE-NEON-STAGE", 54, 156);
       } else if (mode === "grid") {
@@ -571,6 +630,32 @@
       return tex;
     }
 
+    // 头顶气泡 Sprite 绘制函数
+    function drawBadgeCanvas(canvasEl, st, meetingFlag) {
+      const ctx = canvasEl.getContext("2d");
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      const statusText = meetingFlag ? "开会中" : (st.mode === "snack" ? "摸鱼中" : (st.doing || "待命中"));
+      const accent = meetingFlag ? "#47e5d0" : (st.mode === "snack" ? "#fbbf24" : "#38bdf8");
+
+      ctx.fillStyle = "rgba(9, 15, 28, 0.9)";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, canvasEl.width - 16, canvasEl.height - 20, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(st.name, canvasEl.width / 2, 42);
+
+      ctx.fillStyle = accent;
+      ctx.font = "700 21px sans-serif";
+      const clipped = statusText.length > 10 ? statusText.slice(0, 10) + "…" : statusText;
+      ctx.fillText(clipped, canvasEl.width / 2, 74);
+    }
+
     const screenTexs = {
       hex: createScreenTexture("hex"),
       neon: createScreenTexture("neon"),
@@ -589,8 +674,9 @@
     const roomLights = [];
     const rgbStrips = [];
     const animatedStaff = [];
+    const f2Agents = []; // 专门用于走廊开会动画
 
-    function createCharacter(cfg) {
+    function createCharacter(cfg, opts = {}) {
       const g = new THREE.Group();
       const skinMat = new THREE.MeshToonMaterial({ color: 0xf4c7a3 });
       const shirtMat = new THREE.MeshToonMaterial({ color: cfg.shirt });
@@ -645,9 +731,33 @@
       const armL = makeArm(-1);
       const armR = makeArm(1);
 
-      g.add(torso, head, armL, armR);
-      animatedStaff.push({ cfg, armL, armR, head, phase: Math.random() * Math.PI * 2 });
-      return g;
+      // 头顶 3D 气泡标签
+      const badgeCanvas = document.createElement("canvas");
+      badgeCanvas.width = 320;
+      badgeCanvas.height = 104;
+      drawBadgeCanvas(badgeCanvas, cfg, false);
+      const badgeTex = new THREE.CanvasTexture(badgeCanvas);
+      badgeTex.colorSpace = THREE.SRGBColorSpace;
+      const badgeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, transparent: true, depthTest: false }));
+      badgeSprite.scale.set(2.35, 0.76, 1);
+      badgeSprite.position.set(0, 2.25, 0);
+
+      g.add(torso, head, armL, armR, badgeSprite);
+      const rec = {
+        cfg, group: g, armL, armR, head,
+        badgeCanvas, badgeTex,
+        phase: Math.random() * Math.PI * 2,
+        isF2: !!opts.isF2
+      };
+      animatedStaff.push(rec);
+      return rec;
+    }
+
+    function refreshAllBadges() {
+      animatedStaff.forEach(item => {
+        drawBadgeCanvas(item.badgeCanvas, item.cfg, item.isF2 && isMeeting);
+        item.badgeTex.needsUpdate = true;
+      });
     }
 
     function addRgbCase(parent, x, y, z, colorHex) {
@@ -663,7 +773,7 @@
       parent.add(box, fanTop, fanBot);
     }
 
-    function createThemedRoom(q, st) {
+    function createThemedRoom(q, st, fg) {
       const rg = new THREE.Group();
       const w = 5.05;
       const d = 4.55;
@@ -686,21 +796,18 @@
       doorLeaf.rotation.y = q.z < 0 ? 0.55 : -0.55;
       rg.add(backWall, sideWall, doorWallL, doorWallR, doorLeaf);
 
-      // 挂壁空调
       const ac = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.34, 0.28), new THREE.MeshToonMaterial({ color: 0xe2e8f0 }));
       ac.position.set(0, 2.08, -d / 2 + 0.22);
       const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: q.accent }));
       acVent.position.set(0, 1.93, -d / 2 + 0.36);
       rg.add(ac, acVent);
 
-      // 小冰箱
       const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.18, 0.68), new THREE.MeshToonMaterial({ color: 0xcbd5e1 }));
       fridge.position.set(q.x < 0 ? -w / 2 + 0.52 : w / 2 - 0.52, 0.6, -d / 2 + 0.55);
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.06), matDarkSteel);
       handle.position.set(q.x < 0 ? -w / 2 + 0.88 : w / 2 - 0.88, 0.72, -d / 2 + 0.75);
       rg.add(fridge, handle);
 
-      // RGB 灯带 + 独立房间灯光
       const rgbMat = new THREE.MeshBasicMaterial({ color: q.accent });
       rgbStrips.push({ mat: rgbMat, phase: q.phase });
       const rgbTop = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.09, 0.09), rgbMat);
@@ -714,7 +821,6 @@
       rg.add(pLight);
       roomLights.push(pLight);
 
-      // 四张图专属设计元素
       if (q.theme === "hex") {
         const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), new THREE.MeshToonMaterial({ color: 0x334155 }));
         rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.35);
@@ -756,7 +862,6 @@
         addRgbCase(rg, -1.52, 0.42, -0.35, 0xef4444);
       }
 
-      // 地标牌
       const badge = new THREE.Mesh(
         new THREE.PlaneGeometry(1.15, 0.68),
         new THREE.MeshBasicMaterial({ map: createLabelTexture(q.label, "#e7cb8b") })
@@ -765,7 +870,6 @@
       badge.position.set(0, 0.04, q.z < 0 ? 1.55 : -1.55);
       rg.add(badge);
 
-      // 桌子与屏幕阵列
       const desk = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.1, 0.9), matWoodDark);
       desk.position.set(0, 0.78, -0.55);
       rg.add(desk);
@@ -796,13 +900,26 @@
 
       const chair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.54), new THREE.MeshToonMaterial({ color: q.chair }));
       chair.position.set(0, 0.48, 0.28);
-      const person = createCharacter(st);
-      person.position.set(0, -0.02, 0.28);
-      person.rotation.y = Math.PI;
-      rg.add(chair, person);
+      rg.add(chair);
 
       rg.position.set(q.x, 0.14, q.z);
-      return rg;
+      fg.add(rg);
+
+      // 员工挂在 fg 下，方便沿十字走廊移动到中心开会
+      const charRec = createCharacter(st, { isF2: true });
+      const homePos = new THREE.Vector3(q.x, 0.12, q.z + 0.28);
+      const meetPos = new THREE.Vector3(q.x < 0 ? -0.9 : 0.9, 0.12, q.z < 0 ? -0.85 : 0.85);
+      charRec.group.position.copy(homePos);
+      charRec.group.rotation.y = Math.PI;
+      fg.add(charRec.group);
+      f2Agents.push({
+        id: st.id,
+        rec: charRec,
+        homePos,
+        meetPos,
+        homeRotY: Math.PI,
+        meetRotY: Math.atan2(-meetPos.x, -meetPos.z)
+      });
     }
 
     function build2FCrossRooms(f, fg) {
@@ -823,7 +940,7 @@
         { label: "R4", x: 3.75,  z: 3.55,  theme: "peg",  wallColor: 0x103352, accent: 0x0ea5e9, chair: 0xef4444, phase: 4.5 }
       ];
 
-      quadrants.forEach((q, idx) => fg.add(createThemedRoom(q, f.staff[idx])));
+      quadrants.forEach((q, idx) => createThemedRoom(q, f.staff[idx], fg));
     }
 
     function buildCafeFloor(f, fg) {
@@ -837,13 +954,13 @@
       table.position.set(2.6, 0.3, -0.2);
       fg.add(counter, top, sofa, table);
 
-      const barista = createCharacter(f.staff[0]);
+      const barista = createCharacter(f.staff[0]).group;
       barista.position.set(-3.2, 0.08, 1.9);
-      const p1 = createCharacter(f.staff[1]);
+      const p1 = createCharacter(f.staff[1]).group;
       p1.position.set(1.5, 0.04, -1.9);
-      const p2 = createCharacter(f.staff[2]);
+      const p2 = createCharacter(f.staff[2]).group;
       p2.position.set(0.2, 0.08, -0.2);
-      const p3 = createCharacter(f.staff[3]);
+      const p3 = createCharacter(f.staff[3]).group;
       p3.position.set(3.7, 0.04, -1.9);
       fg.add(barista, p1, p2, p3);
     }
@@ -859,7 +976,7 @@
         desk.position.set(0, 0.78, 0);
         const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.54), new THREE.MeshBasicMaterial({ map: screenTexs.hex }));
         mon.position.set(0, 1.18, -0.25);
-        const person = createCharacter(st);
+        const person = createCharacter(st).group;
         person.position.set(0, -0.02, 0.5);
         person.rotation.y = Math.PI;
         g.add(desk, mon, person);
@@ -1000,6 +1117,24 @@
       if (btn) btn.textContent = drawerCollapsed ? "展开" : "收起";
     }
 
+    function renderKanbanHTML() {
+      const cols = ["待办", "进行中", "卡点兜底", "已完成"];
+      return `<div class="kanban">` + cols.map(col => {
+        const items = floors.filter(f => (col === "待办" ? f.status === "待验收" : f.status === col));
+        return `
+          <div class="kb-col">
+            <div class="kb-head"><span>${col === "待办" ? "待办/验收" : col}</span><span>${items.length}</span></div>
+            ${items.map(f => `
+              <div class="kb-card" onclick="window.__select('${f.id}', false, true)">
+                <b>${f.no} · ${f.name.split(" · ")[0]}</b>
+                ${f.staff[0]?.doing || f.note.slice(0, 16)}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
     function renderDrawer() {
       const f = floors.find(x => x.id === selected.floorId);
       const drawer = document.getElementById("drawer");
@@ -1044,20 +1179,26 @@
             </div>
           </div>
           <div class="drawer-body">
-            <div class="staff-live">
-              ${f.staff.map((st, i) => `
-                <div class="staff-row">
-                  <div class="staff-top">
-                    <span>${st.name}<span class="staff-role">${st.role}</span></span>
-                    <select class="status-sel mode-sel" data-sidx="${i}">
-                      <option value="work" ${st.mode === "work" ? "selected" : ""}>干活中</option>
-                      <option value="snack" ${st.mode === "snack" ? "selected" : ""}>摸鱼/吃东西</option>
-                    </select>
-                  </div>
-                  <input class="staff-input" data-sidx="${i}" value="${st.doing}" placeholder="输入正在干嘛..." />
-                </div>
-              `).join("")}
+            <div class="tabs">
+              <button class="tab ${drawerTab === "staff" ? "active" : ""}" id="tabStaff">员工状态</button>
+              <button class="tab ${drawerTab === "kanban" ? "active" : ""}" id="tabKanban">Kanban 看板</button>
             </div>
+            ${drawerTab === "kanban" ? renderKanbanHTML() : `
+              <div class="staff-live">
+                ${f.staff.map((st, i) => `
+                  <div class="staff-row">
+                    <div class="staff-top">
+                      <span>${st.name}<span class="staff-role">${st.role}</span></span>
+                      <select class="status-sel mode-sel" data-sidx="${i}">
+                        <option value="work" ${st.mode === "work" ? "selected" : ""}>干活中</option>
+                        <option value="snack" ${st.mode === "snack" ? "selected" : ""}>摸鱼/吃东西</option>
+                      </select>
+                    </div>
+                    <input class="staff-input" data-sidx="${i}" value="${st.doing}" placeholder="输入正在干嘛..." />
+                  </div>
+                `).join("")}
+              </div>
+            `}
             <textarea class="note" id="floorNote">${f.note}</textarea>
             <div class="actions">
               <button class="btn btn-gold" id="copyPrimary">复制派工口令</button>
@@ -1066,12 +1207,20 @@
             </div>
           </div>
         `;
+        document.getElementById("tabStaff").addEventListener("click", () => { drawerTab = "staff"; renderDrawer(); });
+        document.getElementById("tabKanban").addEventListener("click", () => { drawerTab = "kanban"; renderDrawer(); });
         document.getElementById("floorStatus").addEventListener("change", e => { f.status = e.target.value; saveFloors(); showToast(`${f.no} 状态已更新`); });
         document.querySelectorAll(".mode-sel").forEach(sel => {
-          sel.addEventListener("change", e => { f.staff[Number(e.target.dataset.sidx)].mode = e.target.value; saveFloors(); });
+          sel.addEventListener("change", e => {
+            f.staff[Number(e.target.dataset.sidx)].mode = e.target.value;
+            saveFloors();
+          });
         });
         document.querySelectorAll(".staff-input").forEach(inp => {
-          inp.addEventListener("input", e => { f.staff[Number(e.target.dataset.sidx)].doing = e.target.value; saveFloors(); });
+          inp.addEventListener("input", e => {
+            f.staff[Number(e.target.dataset.sidx)].doing = e.target.value;
+            saveFloors();
+          });
         });
         document.getElementById("floorNote").addEventListener("input", e => { f.note = e.target.value; saveFloors(); });
         document.getElementById("copyPrimary").addEventListener("click", () => copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`));
@@ -1084,6 +1233,18 @@
       });
       applyCollapseUI();
     }
+
+    function setMeeting(flag) {
+      isMeeting = !!flag;
+      const btn = document.getElementById("btnMeeting");
+      btn.textContent = isMeeting ? "散会回房" : "召集开会";
+      btn.classList.toggle("btn-jade", isMeeting);
+      refreshAllBadges();
+      showToast(isMeeting ? "R1~R4 已前往走廊中心开会" : "已散会，返回各自房间");
+      if (isMeeting) selectUnit("f2", false, true);
+    }
+
+    document.getElementById("btnMeeting").addEventListener("click", () => setMeeting(!isMeeting));
 
     document.getElementById("btnGodView").addEventListener("click", e => {
       godCutaway = !godCutaway;
@@ -1106,10 +1267,50 @@
 
     document.getElementById("btnResetData").addEventListener("click", () => {
       floors = structuredClone(DEFAULT_FLOORS);
+      isMeeting = false;
+      document.getElementById("btnMeeting").textContent = "召集开会";
+      document.getElementById("btnMeeting").classList.remove("btn-jade");
       saveFloors();
       selectUnit(selected.floorId, selected.isWc, false);
       showToast("已恢复默认数据");
     });
+
+    // ==================== 预留 AI Agent 外部接入 API ====================
+    window.ATELIER_AGENT_API = {
+      setAgentStatus(agentId, { mode, doing } = {}) {
+        for (const f of floors) {
+          const st = f.staff.find(s => s.id === agentId || s.name === agentId);
+          if (st) {
+            if (mode) st.mode = mode;
+            if (doing !== undefined) st.doing = doing;
+            saveFloors();
+            renderDrawer();
+            return true;
+          }
+        }
+        return false;
+      },
+      setFloorStatus(floorId, status) {
+        const f = floors.find(x => x.id === floorId || x.no === floorId);
+        if (!f) return false;
+        f.status = status;
+        saveFloors();
+        renderDrawer();
+        return true;
+      },
+      triggerMeeting(flag = true) {
+        setMeeting(flag);
+      },
+      focusFloor(floorId) {
+        const f = floors.find(x => x.id === floorId || x.no === floorId);
+        if (!f) return false;
+        selectUnit(f.id, false, true);
+        return true;
+      },
+      getState() {
+        return structuredClone(floors);
+      }
+    };
 
     window.addEventListener("resize", () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1132,6 +1333,14 @@
         light.intensity = 2.0 + Math.sin(t * 1.8 + i * 1.4) * 0.35;
       });
 
+      // 2F 走廊开会 / 回房平滑走位
+      f2Agents.forEach(a => {
+        const target = isMeeting ? a.meetPos : a.homePos;
+        const targetRot = isMeeting ? a.meetRotY : a.homeRotY;
+        a.rec.group.position.lerp(target, 0.04);
+        a.rec.group.rotation.y += (targetRot - a.rec.group.rotation.y) * 0.08;
+      });
+
       if (desiredCamPos && desiredTarget) {
         camera.position.lerp(desiredCamPos, 0.08);
         controls.target.lerp(desiredTarget, 0.08);
@@ -1142,7 +1351,11 @@
       }
 
       animatedStaff.forEach(item => {
-        if (item.cfg.mode === "snack") {
+        if (item.isF2 && isMeeting) {
+          item.armL.rotation.x = Math.sin(t * 3 + item.phase) * 0.25;
+          item.armR.rotation.x = -Math.sin(t * 3 + item.phase) * 0.25;
+          item.head.rotation.y = Math.sin(t * 1.5 + item.phase) * 0.2;
+        } else if (item.cfg.mode === "snack") {
           item.armR.rotation.x = -0.5 + Math.sin(t * 4.5 + item.phase) * 0.3;
           item.head.rotation.y = Math.sin(t * 2 + item.phase) * 0.25;
         } else {
