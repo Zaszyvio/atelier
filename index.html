@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1526" />
-  <title>ATELIER SIMS · 3D AI 办公室（完整版）</title>
+  <meta name="theme-color" content="#141312" />
+  <title>ATELIER TOWER · AI Workspace</title>
   <style>
     :root {
-      --panel: rgba(15, 23, 42, 0.82);
-      --panel-2: rgba(30, 41, 59, 0.86);
-      --gold: #f0d399;
-      --line: rgba(240, 211, 153, 0.28);
-      --sim: #5eead4;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --glass: rgba(20, 19, 17, 0.72);
+      --glass-2: rgba(34, 31, 27, 0.86);
+      --brass: #d4b072;
+      --line: rgba(212, 176, 114, 0.22);
+      --ok: #5cd69a;
+      --text: #f3efe8;
+      --muted: #9e9688;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,114 +21,229 @@
     html, body {
       margin: 0;
       height: 100%;
-      background: radial-gradient(circle at 50% 10%, #24385c 0%, #10192d 62%, #090e1a 100%);
+      background: radial-gradient(circle at 75% 15%, #3a3126 0%, #1c1916 52%, #11100e 100%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
       overflow: hidden;
     }
 
-    #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
 
-    .topbar {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    /* 顶部极简隐身徽标 */
+    .corner-brand {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
       pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.9;
     }
-    .topbar > * { pointer-events: auto; }
+    .corner-brand .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 10px var(--brass);
+    }
+    .corner-brand span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: var(--brass);
+    }
 
-    .brand {
-      display: flex; align-items: center; gap: 8px;
-      padding: 7px 13px; border-radius: 999px;
-      background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px);
-      font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: var(--gold);
+    .corner-actions {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .pill-btn.active {
+      border-color: var(--brass);
+      color: #f9e8c3;
+      background: rgba(212, 176, 114, 0.2);
+    }
+
+    /* 底部建筑级极简控制台（默认隐身收起） */
+    .dock {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 25;
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dock-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--text);
+    }
+    .dock-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      margin-right: 4px;
+    }
+
+    .floor-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .floor-tabs::-webkit-scrollbar { display: none; }
+
+    .ftab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
       white-space: nowrap;
+      transition: all 0.2s;
     }
-    .plumbob-dot {
-      width: 8px; height: 12px;
-      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-      background: var(--sim);
+    .ftab.active {
+      color: #f9e8c3;
+      border-color: var(--brass);
+      background: rgba(212, 176, 114, 0.16);
     }
 
-    .actions-top { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .actions-top::-webkit-scrollbar { display: none; }
+    /* 可展开详情抽屉 */
+    .drawer-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dock.open .drawer-body { display: block; }
 
-    .btn {
-      border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(14px);
-      color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
+    .staff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+      max-height: 150px;
+      overflow-y: auto;
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-gold { background: rgba(240, 211, 153, 0.18); border-color: var(--gold); color: #fef3c7; }
-    .btn-sim { background: rgba(94, 234, 212, 0.18); border-color: var(--sim); color: #ccfbf1; }
-
-    .floor-nav {
-      position: fixed; left: 12px; top: 50%; transform: translateY(-50%); z-index: 20;
-      display: flex; flex-direction: column; gap: 5px; padding: 5px; border-radius: 14px;
-      background: var(--panel); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px);
-    }
-    .fbtn {
-      width: 34px; height: 28px; border-radius: 9px; border: 1px solid transparent;
-      background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .fbtn.active { border-color: var(--gold); color: #fef3c7; background: rgba(240, 211, 153, 0.2); }
-
-    .drawer {
-      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 25;
-      max-width: 580px; margin: 0 auto;
-      background: var(--panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--line); border-radius: 18px; padding: 11px 14px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.55);
-    }
-    .drawer.collapsed .drawer-body { display: none; }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .drawer-title { font-size: 13px; font-weight: 700; color: var(--gold); }
-    .drawer-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .head-right { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-
-    select.status-sel {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 9px; padding: 5px 8px; font-size: 11px; outline: none;
-    }
-    .drawer-body { margin-top: 10px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tab {
-      border: 1px solid rgba(255,255,255,0.1); background: rgba(15,23,42,0.6);
-      color: var(--muted); border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
-    .tab.active { border-color: var(--sim); color: #ccfbf1; background: rgba(94,234,212,0.15); }
-
-    .staff-live { display: grid; gap: 6px; margin-bottom: 8px; max-height: 156px; overflow-y: auto; }
-    .staff-row {
-      background: var(--panel-2); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 11px; padding: 7px 10px; display: flex; flex-direction: column; gap: 4px;
+    .staff-card {
+      background: var(--glass-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
       cursor: pointer;
     }
-    .staff-row.active { border-color: rgba(94, 234, 212, 0.55); }
-    .staff-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
-    .staff-role { color: var(--muted); font-size: 10px; margin-left: 6px; font-weight: 500; }
-    .staff-input {
-      width: 100%; background: rgba(9,14,26,0.75); color: #fde68a;
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 5px 8px; font-size: 11px; outline: none;
+    .staff-card.active { border-color: var(--brass); }
+    .staff-card b { color: #f6e6c5; display: block; margin-bottom: 3px; }
+    .staff-card input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      outline: none;
+      padding: 0;
     }
 
-    .kanban { display: grid; grid-template-columns: repeat(4, minmax(112px, 1fr)); gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
-    .kb-col { background: rgba(9,14,26,0.6); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 6px; min-height: 92px; }
-    .kb-head { font-size: 10px; font-weight: 700; color: var(--gold); margin-bottom: 5px; display: flex; justify-content: space-between; }
-    .kb-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; margin-bottom: 5px; font-size: 10px; line-height: 1.35; cursor: pointer; }
-    .kb-card b { color: var(--sim); display: block; margin-bottom: 2px; }
-
-    textarea.note {
-      width: 100%; min-height: 40px; max-height: 68px; resize: vertical;
-      background: rgba(9,14,26,0.78); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 7px 9px; font-size: 12px; outline: none;
+    .drawer-foot {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .note-input {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(12, 11, 10, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 11px;
+      padding: 6px 9px;
+      outline: none;
+    }
 
     .toast {
-      position: fixed; left: 50%; top: 58px; transform: translateX(-50%) translateY(-8px);
-      background: var(--panel); color: var(--gold); border: 1px solid var(--gold);
-      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 40; backdrop-filter: blur(12px);
+      position: fixed;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%) translateY(-6px);
+      background: var(--glass-2);
+      color: var(--brass);
+      border: 1px solid var(--brass);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 40;
+      backdrop-filter: blur(12px);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -136,19 +251,32 @@
 <body>
   <canvas id="scene"></canvas>
 
-  <header class="topbar">
-    <div class="brand"><i class="plumbob-dot"></i>ATELIER SIMS</div>
-    <div class="actions-top">
-      <button class="btn" id="btnMeeting">召集开会</button>
-      <button class="btn btn-gold" id="btnGodView">上帝透视</button>
-      <button class="btn" id="btnOverview">整栋楼</button>
-      <button class="btn" id="btnResetData">重置</button>
-    </div>
-  </header>
+  <div class="corner-brand">
+    <i class="dot"></i>
+    <span>ATELIER TOWER</span>
+  </div>
 
-  <nav class="floor-nav" id="floorNav"></nav>
-  <section class="drawer collapsed" id="drawer"></section>
-  <div class="toast" id="toast">已复制</div>
+  <div class="corner-actions">
+    <button class="pill-btn" id="btnMeeting">开会</button>
+    <button class="pill-btn" id="btnCutaway">切层</button>
+    <button class="pill-btn" id="btnDrawer">详情</button>
+  </div>
+
+  <section class="dock" id="dock">
+    <div class="dock-bar">
+      <div class="dock-left">
+        <div class="dock-title" id="dockTitle">ATELIER TOWER · AI WORKSPACE</div>
+        <div class="dock-meta">
+          <span><i class="status-dot"></i><span id="metaCount">21 AGENTS</span></span>
+          <span id="metaStatus">OPERATIONAL</span>
+        </div>
+      </div>
+      <div class="floor-tabs" id="floorTabs"></div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </section>
+
+  <div class="toast" id="toast">已更新</div>
 
   <script type="importmap">
     {
@@ -162,724 +290,580 @@
   <script type="module">
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "atelier_sims_full_v1";
+    const STORAGE_KEY = "atelier_architectural_v1";
 
     const DEFAULT_FLOORS = [
       {
-        id: "f1", no: "1F", level: 0, name: "休息与茶水层", status: "进行中",
-        floorHex: 0x3b352e,
-        summary: "4 人编制 · 咖啡吧台 · L 型沙发 · 茶几零食",
-        note: "高强度改稿后在 1F 补给与短休，喝杯咖啡再坐电梯上楼。",
+        id: "f1", no: "1F", label: "01F / CAFE · RESEARCH", level: 0, status: "进行中",
+        note: "一楼咖啡吧台、沙发会客与灵感研究区。",
         staff: [
-          { id: "f1_0", name: "@咖啡师", role: "吧台", shirt: 0x8f5b3a, mode: "work", doing: "萃取拿铁并准备点心", headset: false },
-          { id: "f1_1", name: "@值班复盘官", role: "统筹", shirt: 0xf0d399, mode: "work", doing: "整理今日复盘", headset: false },
-          { id: "f1_2", name: "@补给专员", role: "后勤", shirt: 0x5eead4, mode: "snack", doing: "清点咖啡豆和曲奇", headset: false },
-          { id: "f1_3", name: "@午休员工", role: "休整", shirt: 0x60a5fa, mode: "snack", doing: "喝咖啡吃零食", headset: true }
-        ],
-        cmdPrimary: "请帮我做一次跨项目复盘：哪些方案可以沉淀成 SOP，哪些可以砍掉？",
-        cmdLead: "请给出 10 分钟快速恢复状态的今日收尾清单。",
-        wc: { name: "1F 卫生间", status: "空闲", note: "一楼茶水层独立洗手间。" }
+          { id: "f1_0", name: "@咖啡师", shirt: 0x8f5b3a, doing: "萃取拿铁" },
+          { id: "f1_1", name: "@复盘官", shirt: 0xd4b072, doing: "整理复盘" },
+          { id: "f1_2", name: "@补给", shirt: 0x4f7d73, doing: "准备点心" },
+          { id: "f1_3", name: "@研究", shirt: 0x566c85, doing: "阅读文献" }
+        ]
       },
       {
-        id: "f2", no: "2F", level: 1, name: "网页项目层 · 四房四景", status: "进行中",
-        floorHex: 0x1b263b,
-        summary: "R1~R4 独立房 · 门/空调/冰箱/RGB · 走廊开会",
-        note: "四间房按参考图定制灯光与屏幕，支持走廊开会与 AI Agent 接口。",
+        id: "f2", no: "2F", label: "02F / WEB AGENTS", level: 1, status: "进行中",
+        note: "四间独立工作室与十字走廊，支持召集开会与自由小猫巡游。",
         staff: [
-          { id: "r1", name: "@R1 前端", role: "图1灯板", shirt: 0xf97316, mode: "work", doing: "写 React 首屏动效", headset: true },
-          { id: "r2", name: "@R2 动效", role: "图2三屏", shirt: 0xe879f9, mode: "work", doing: "调 Three.js 着色器", headset: true },
-          { id: "r3", name: "@R3 全栈", role: "图3多屏", shirt: 0x38bdf8, mode: "work", doing: "联调 API 与日志", headset: true },
-          { id: "r4", name: "@R4 运维", role: "图4洞洞", shirt: 0xef4444, mode: "work", doing: "改 CI/CD 缓存", headset: false }
-        ],
-        cmdPrimary: "@网页项目经理 请按 2F R1~R4 四间房分工派发任务并同步进度。",
-        cmdLead: "@R1/@R2/@R3/@R4 针对 2F 卡点直接给出兜底代码与方案。",
-        wc: { name: "2F 卫生间", status: "空闲", note: "网页层独立洗手间。" }
+          { id: "r1", name: "@R1 前端", shirt: 0xb86a42, doing: "打磨首屏光影" },
+          { id: "r2", name: "@R2 动效", shirt: 0x7b5e8a, doing: "调试着色器" },
+          { id: "r3", name: "@R3 全栈", shirt: 0x487694, doing: "联调接口" },
+          { id: "r4", name: "@R4 运维", shirt: 0x8c4a4a, doing: "优化缓存" }
+        ]
       },
       {
-        id: "f3", no: "3F", level: 2, name: "视频项目层", status: "进行中",
-        floorHex: 0x2d2640,
-        summary: "5 人编制 · 策划组长 · 制作组长 · 剪辑员工",
-        note: "当前重点：3 秒钩子脚本、封面标题与竖屏分镜。",
+        id: "f3", no: "3F", label: "03F / VIDEO LAB", level: 2, status: "进行中",
+        note: "摄影棚、分镜剪辑与成片调色间。",
         staff: [
-          { id: "f3_0", name: "@内容策划组长", role: "兜底", shirt: 0xf0a6ca, mode: "work", doing: "定 3 秒钩子选题", headset: false },
-          { id: "f3_1", name: "@制作发布组长", role: "兜底", shirt: 0xf2c96b, mode: "work", doing: "校对节奏与封面", headset: true },
-          { id: "f3_2", name: "@脚本员工", role: "员工", shirt: 0xc084fc, mode: "work", doing: "改写口播分段", headset: false },
-          { id: "f3_3", name: "@分镜员工", role: "员工", shirt: 0xfb7185, mode: "work", doing: "画竖屏机位表", headset: true },
-          { id: "f3_4", name: "@字幕剪辑", role: "员工", shirt: 0xfbbf24, mode: "snack", doing: "渲染间隙吃薯片", headset: true }
-        ],
-        cmdPrimary: "@视频项目经理 请按 3F 当前状态拆解任务并派给两位组长。",
-        cmdLead: "@内容策划组长、@制作与发布组长 针对 3F 卡点直接给出可替换脚本/分镜兜底。",
-        wc: { name: "3F 卫生间", status: "空闲", note: "视频层独立洗手间。" }
+          { id: "f3_0", name: "@策划组长", shirt: 0xa66a78, doing: "定 3 秒钩子" },
+          { id: "f3_1", name: "@制作组长", shirt: 0xb59150, doing: "校对封面" },
+          { id: "f3_2", name: "@脚本", shirt: 0x736385, doing: "改写口播" },
+          { id: "f3_3", name: "@分镜", shirt: 0x995a5a, doing: "画机位表" },
+          { id: "f3_4", name: "@剪辑", shirt: 0x5a7066, doing: "渲染成片" }
+        ]
       },
       {
-        id: "f4", no: "4F", level: 3, name: "App 项目层", status: "待验收",
-        floorHex: 0x1d353d,
-        summary: "5 人编制 · 产品组长 · 开发组长 · 测试员工",
-        note: "当前重点：Android 布局适配、异常提示与发版检查。",
+        id: "f4", no: "4F", label: "04F / STRATEGY · APP", level: 3, status: "待验收",
+        note: "移动端开发、架构设计与体验评审层。",
         staff: [
-          { id: "f4_0", name: "@产品界面组长", role: "兜底", shirt: 0x38d9c4, mode: "work", doing: "核对弹窗权限文案", headset: false },
-          { id: "f4_1", name: "@开发测试组长", role: "兜底", shirt: 0x6aa8f8, mode: "work", doing: "修崩溃栈与清单", headset: true },
-          { id: "f4_2", name: "@界面布局", role: "员工", shirt: 0x2dd4bf, mode: "work", doing: "调折叠屏边距", headset: false },
-          { id: "f4_3", name: "@代码实现", role: "员工", shirt: 0x60a5fa, mode: "work", doing: "写本地缓存同步", headset: true },
-          { id: "f4_4", name: "@测试排错", role: "员工", shirt: 0xa78bfa, mode: "snack", doing: "抓包等待中", headset: false }
-        ],
-        cmdPrimary: "@App项目经理 请按 4F 当前状态拆解任务并派给两位组长。",
-        cmdLead: "@产品与界面组长、@开发与测试组长 针对 4F 卡点直接给出修复代码与验证步骤。",
-        wc: { name: "4F 卫生间", status: "空闲", note: "App 层独立洗手间。" }
+          { id: "f4_0", name: "@产品组长", shirt: 0x4b7d75, doing: "核对交互" },
+          { id: "f4_1", name: "@开发组长", shirt: 0x4c6b8c, doing: "修复异常" },
+          { id: "f4_2", name: "@布局", shirt: 0x5c7a72, doing: "适配折叠屏" },
+          { id: "f4_3", name: "@代码", shirt: 0x526a82, doing: "本地同步" },
+          { id: "f4_4", name: "@测试", shirt: 0x6f6885, doing: "回归验证" }
+        ]
       },
       {
-        id: "f5", no: "5F", level: 4, name: "总经理层", status: "进行中",
-        floorHex: 0x332d24,
-        summary: "3 人编制 · 顶层 GM 办公室 · 跨项目排期",
-        note: "统筹 2F 网页、3F 视频、4F App 三线进度，卡点直接找对应组长兜底。",
+        id: "f5", no: "5F", label: "05F / EXECUTIVE", level: 4, status: "进行中",
+        note: "顶层总经理办公室与书房会客区。",
         staff: [
-          { id: "f5_0", name: "@项目总经理", role: "拍板", shirt: 0xf0d399, mode: "work", doing: "审阅三线排期", headset: false },
-          { id: "f5_1", name: "@总经理助理", role: "协调", shirt: 0x94a3b8, mode: "work", doing: "汇总日报与风险", headset: false },
-          { id: "f5_2", name: "@商业顾问", role: "参谋", shirt: 0x5eead4, mode: "work", doing: "校准转化漏斗", headset: false }
-        ],
-        cmdPrimary: "请以【项目总经理】身份汇总 2F 网页、3F 视频、4F App 三层进度并下达派工单。",
-        cmdLead: "请列出当前三层最紧急的卡点，并指定对应组长给出兜底方案。",
-        wc: { name: "5F 卫生间", status: "空闲", note: "顶层总经理洗手间。" }
+          { id: "f5_0", name: "@总经理", shirt: 0xc9a86a, doing: "审阅排期" },
+          { id: "f5_1", name: "@助理", shirt: 0x6f767d, doing: "汇总日报" },
+          { id: "f5_2", name: "@顾问", shirt: 0x4f756b, doing: "校准指标" }
+        ]
       }
     ];
 
-    const STATUS_HEX = {
-      "待办": 0x94a3b8, "进行中": 0x34d399, "卡点兜底": 0xfbbf24, "待验收": 0x38bdf8, "已完成": 0xc084fc,
-      "空闲": 0x34d399, "占用中": 0xfbbf24, "清洁中": 0x38bdf8
-    };
+    let floors = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_FLOORS); }
+      catch { return structuredClone(DEFAULT_FLOORS); }
+    })();
 
-    function loadFloors() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_FLOORS);
-      } catch {
-        return structuredClone(DEFAULT_FLOORS);
-      }
-    }
-
-    let floors = loadFloors();
-    let selected = { floorId: "f2", isWc: false };
-    let activeAgentIdx = 0;
-    let drawerCollapsed = true;
-    let drawerTab = "staff";
-    let godCutaway = true;
+    let activeView = "ALL"; // ALL | f1..f5 | ROOF
+    let activeAgentId = null;
+    let cutaway = false;
     let isMeeting = false;
+    let drawerOpen = false;
 
-    function saveFloors() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(floors));
-      syncStatusLights();
-      refreshBubbles();
-    }
-
-    function showToast(msg) {
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(floors)); }
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 1550);
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove("show"), 1500);
     }
 
-    async function copyText(text, label = "已复制") {
-      try { await navigator.clipboard.writeText(text); }
-      catch {
-        const ta = document.createElement("textarea");
-        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-      }
-      showToast(label);
-    }
-
-    // ==================== Three.js 场景 ====================
+    // ==================== 渲染器：电影级色调与阴影 ====================
     const canvas = document.getElementById("scene");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c1322);
+    scene.background = new THREE.Color(0x161412);
+    scene.fog = new THREE.FogExp2(0x161412, 0.012);
 
-    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 180);
-    const OVERVIEW_POS = new THREE.Vector3(21, 17, 29);
-    const OVERVIEW_TARGET = new THREE.Vector3(0, 7.2, 0);
-    camera.position.copy(OVERVIEW_POS);
+    // 真实环境反射
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 160);
+    const ALL_POS = new THREE.Vector3(24, 18, 28);
+    const ALL_TGT = new THREE.Vector3(0, 7.6, 0);
+    camera.position.copy(ALL_POS);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(OVERVIEW_TARGET);
+    controls.target.copy(ALL_TGT);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 8.0;
+    controls.minDistance = 8;
     controls.maxDistance = 52;
-    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.maxPolarAngle = Math.PI * 0.48;
     controls.update();
 
-    let desiredCamPos = null;
-    let desiredTarget = null;
+    let desiredPos = null, desiredTgt = null;
 
-    scene.add(new THREE.HemisphereLight(0xeef6ff, 0x263248, 1.45));
-    const keyLight = new THREE.DirectionalLight(0xfff4dc, 1.35);
-    keyLight.position.set(14, 28, 20);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x5eead4, 0.42);
-    fillLight.position.set(-14, 10, -10);
-    scene.add(fillLight);
+    // 电影级金小时布光
+    const sun = new THREE.DirectionalLight(0xffdfb0, 2.1);
+    sun.position.set(18, 26, 16);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 2;
+    sun.shadow.camera.far = 70;
+    const d = 16;
+    sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
 
-    const FLOOR_H = 3.1, TOWER_W = 13.6, TOWER_D = 12.4, TOTAL_H = FLOOR_H * 5;
-    const matGold = new THREE.MeshStandardMaterial({ color: 0xf0d399, roughness: 0.35, metalness: 0.55 });
-    const matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x131b2b, roughness: 0.6, metalness: 0.4 });
-    const matWood = new THREE.MeshStandardMaterial({ color: 0x7c593b, roughness: 0.72 });
-    const matWoodDark = new THREE.MeshStandardMaterial({ color: 0x2c2420, roughness: 0.72 });
-    const matWc = new THREE.MeshStandardMaterial({ color: 0x1a2e47, roughness: 0.55 });
+    const rim = new THREE.DirectionalLight(0x88a8c8, 0.55);
+    rim.position.set(-18, 12, -16);
+    scene.add(rim);
 
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(13.2, 13.8, 0.45, 48), new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.7 }));
-    base.position.y = -0.22;
-    scene.add(base);
+    scene.add(new THREE.HemisphereLight(0xf2e4cf, 0x26221e, 0.48));
 
-    const shaftX = -TOWER_W / 2 - 0.85;
-    const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.15, TOTAL_H, 1.45), new THREE.MeshStandardMaterial({ color: 0x0e1729, transparent: true, opacity: 0.78 }));
-    shaft.position.set(shaftX, TOTAL_H / 2, 0);
-    scene.add(shaft);
+    // ==================== 真实建筑材质 ====================
+    const matConcrete = new THREE.MeshStandardMaterial({ color: 0x8f8a82, roughness: 0.92, metalness: 0.02 });
+    const matConcreteDark = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.95, metalness: 0.03 });
+    const matWalnut = new THREE.MeshStandardMaterial({ color: 0x5c3d26, roughness: 0.62, metalness: 0.05 });
+    const matOak = new THREE.MeshStandardMaterial({ color: 0x8f6b47, roughness: 0.68, metalness: 0.02 });
+    const matBrass = new THREE.MeshStandardMaterial({ color: 0xc9a66b, roughness: 0.32, metalness: 0.82 });
+    const matGlass = new THREE.MeshPhysicalMaterial({
+      color: 0xd8e4ea, transparent: true, opacity: 0.22,
+      roughness: 0.1, metalness: 0.1, transmission: 0.35, depthWrite: false
+    });
+    const matFoliage = new THREE.MeshStandardMaterial({ color: 0x455c3c, roughness: 0.86 });
+    const matFoliageDark = new THREE.MeshStandardMaterial({ color: 0x33472c, roughness: 0.9 });
+    const matTrunk = new THREE.MeshStandardMaterial({ color: 0x4a3829, roughness: 0.9 });
 
-    const elevatorCab = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.9, 1.12), new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x14534d, emissiveIntensity: 0.55, transparent: true, opacity: 0.84 }));
-    elevatorCab.position.set(shaftX, FLOOR_H + 1.4, 0);
-    scene.add(elevatorCab);
-    let targetElevatorY = FLOOR_H + 1.4;
+    // 地面展台
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 0.88 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    function createSignTexture() {
-      const c = document.createElement("canvas"); c.width = 720; c.height = 136;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0b1322"; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = "#f0d399"; ctx.lineWidth = 6; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-      ctx.fillStyle = "#fef3c7"; ctx.font = "700 54px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("ATELIER TOWER", c.width / 2, c.height / 2 + 2);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-    }
-    const roofSign = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 1.28, 0.3),
-      [matGold, matGold, matGold, matGold, new THREE.MeshBasicMaterial({ map: createSignTexture() }), new THREE.MeshBasicMaterial({ map: createSignTexture() })]
-    );
-    roofSign.position.set(0, TOTAL_H + 1.0, 0);
-    scene.add(roofSign);
+    const W = 11.6, D = 10.6, H = 3.1;
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(W + 3.4, 0.36, D + 3.4), matConcrete);
+    plinth.position.y = 0.18;
+    plinth.receiveShadow = true;
+    plinth.castShadow = true;
+    scene.add(plinth);
 
-    function createScreenTexture(mode) {
-      const c = document.createElement("canvas"); c.width = 512; c.height = 300;
-      const ctx = c.getContext("2d");
-      if (mode === "hex") {
-        const g = ctx.createLinearGradient(0, 0, 512, 300);
-        g.addColorStop(0, "#0b2447"); g.addColorStop(0.5, "#38bdf8"); g.addColorStop(1, "#f97316");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
-        ctx.fillStyle = "rgba(9,15,28,0.68)"; ctx.fillRect(22, 30, 468, 240);
-        ctx.fillStyle = "#7dd3fc"; ctx.font = "700 22px monospace"; ctx.fillText("R1 // HEX-RIG + DUAL-VIEW", 44, 92);
-        ctx.fillStyle = "#fde68a"; ctx.fillText("AGENT: READY  GPU: 58°C", 44, 148);
-      } else if (mode === "neon") {
-        const g = ctx.createLinearGradient(0, 0, 512, 300);
-        g.addColorStop(0, "#1d0b36"); g.addColorStop(0.5, "#d946ef"); g.addColorStop(1, "#22d3ee");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
-        ctx.strokeStyle = "#f5d0fe"; ctx.lineWidth = 4; ctx.strokeRect(24, 26, 464, 248);
-        ctx.fillStyle = "#fdf4ff"; ctx.font = "700 24px monospace"; ctx.fillText("R2 // TRIPLE-NEON-STAGE", 54, 156);
-      } else if (mode === "grid") {
-        ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, 512, 300);
-        ctx.strokeStyle = "#e879f9"; ctx.lineWidth = 2;
-        for (let x = 0; x < 512; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 300); ctx.stroke(); }
-        for (let y = 0; y < 300; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
-        ctx.fillStyle = "#38bdf8"; ctx.fillRect(36, 70, 440, 160);
-        ctx.fillStyle = "#090f1c"; ctx.font = "800 24px monospace"; ctx.fillText("R3 // CIRCUIT-MATRIX-LOG", 66, 158);
-      } else {
-        const g = ctx.createLinearGradient(0, 0, 512, 300);
-        g.addColorStop(0, "#082f49"); g.addColorStop(1, "#0284c7");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 300);
-        ctx.strokeStyle = "#67e8f9"; ctx.lineWidth = 3;
-        for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.arc(256, 150, i * 28, 0, Math.PI * 2); ctx.stroke(); }
-        ctx.fillStyle = "#ecfeff"; ctx.font = "700 22px monospace"; ctx.fillText("R4 // PEG-BOARD-NODE", 115, 158);
-      }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-    }
-
-    function createCircuitWallTexture(accent = "#e879f9") {
-      const c = document.createElement("canvas"); c.width = 256; c.height = 256;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#121726"; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = accent; ctx.lineWidth = 3;
-      for (let i = 0; i < 8; i++) { const p = 18 + i * 30; ctx.strokeRect(p, p, 256 - p * 2, 256 - p * 2); }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-    }
-
-    function createPegTexture() {
-      const c = document.createElement("canvas"); c.width = 256; c.height = 256;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0e3a5d"; ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = "#7dd3fc";
-      for (let x = 16; x < 256; x += 24) for (let y = 16; y < 256; y += 24) {
-        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-    }
-
-    function createLabelTexture(text, color = "#f0d399") {
-      const c = document.createElement("canvas"); c.width = 160; c.height = 92;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "rgba(10, 16, 29, 0.92)"; ctx.fillRect(0, 0, 160, 92);
-      ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.strokeRect(4, 4, 152, 84);
-      ctx.fillStyle = color; ctx.font = "700 42px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(text, 80, 48);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-    }
-
-    function drawBubble(c, st, meeting) {
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      const text = meeting ? `${st.name} · 开会中` : `${st.name} · ${st.mode === "snack" ? "摸鱼" : st.doing.slice(0, 7)}`;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
-      ctx.strokeStyle = st.mode === "snack" ? "#fbbf24" : "#5eead4";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(8, 8, c.width - 16, c.height - 16, 20); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f8fafc"; ctx.font = "700 22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(text, c.width / 2, c.height / 2 + 1);
-    }
-
-    const screenTexs = {
-      hex: createScreenTexture("hex"),
-      neon: createScreenTexture("neon"),
-      grid: createScreenTexture("grid"),
-      peg: createScreenTexture("peg")
-    };
-    const circuitTex = createCircuitWallTexture("#e879f9");
-    const pegTex = createPegTexture();
-
-    const floorGroups = {}, clickableMeshes = [], floorBorders = {}, wcBorders = {}, statusStrips = {}, wcOrbs = {};
-    const roomLights = [], rgbStrips = [], staffRecords = [], f2Agents = [];
-
-    function createSimCharacter(cfg, floorId, idx, isF2 = false) {
+    function createTree(x, y, z, scale = 1) {
       const g = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({ color: 0xf3c6a5, roughness: 0.65 });
-      const shirt = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.55 });
-      const pants = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: 0x171d29, roughness: 0.85 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 1.1, 8), matTrunk);
+      trunk.position.y = 0.55; trunk.castShadow = true;
+      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), matFoliage);
+      crown1.position.set(0, 1.45, 0); crown1.castShadow = true;
+      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), matFoliageDark);
+      crown2.position.set(0.35, 1.25, 0.2); crown2.castShadow = true;
+      g.add(trunk, crown1, crown2);
+      g.position.set(x, y, z);
+      g.scale.setScalar(scale);
+      return g;
+    }
+    scene.add(createTree(-W / 2 - 2.3, 0.0, D / 2 - 1.2, 1.35));
+    scene.add(createTree(W / 2 + 2.2, 0.0, -D / 2 + 1.8, 1.2));
 
-      const thighGeo = new THREE.CylinderGeometry(0.08, 0.075, 0.36, 8); thighGeo.rotateX(Math.PI / 2);
-      const shinGeo = new THREE.CylinderGeometry(0.07, 0.065, 0.34, 8);
-      [-0.11, 0.11].forEach(lx => {
-        const thigh = new THREE.Mesh(thighGeo, pants); thigh.position.set(lx, 0.52, 0.15);
-        const shin = new THREE.Mesh(shinGeo, pants); shin.position.set(lx, 0.33, 0.32);
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.2), shoeMat); shoe.position.set(lx, 0.14, 0.38);
-        g.add(thigh, shin, shoe);
-      });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.22), shirt); torso.position.y = 0.84;
-      const head = new THREE.Group(); head.position.y = 1.26;
-      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), skin);
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat); hair.position.y = 0.03;
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 6, 6), eyeMat); eyeL.position.set(-0.065, 0, 0.17);
-      const eyeR = eyeL.clone(); eyeR.position.x = 0.065;
-      head.add(skull, hair, eyeL, eyeR);
-
-      if (cfg.headset) {
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.024, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 }));
-        band.position.y = 0.02; head.add(band);
-      }
-
-      const plumbob = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.13, 0),
-        new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x14b8a6, emissiveIntensity: 0.85 })
+    function makePlaque(text) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 56;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(0,0,0,0)"; ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#e6d8be";
+      ctx.font = "600 22px sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillText("●  " + text, 14, 29);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.Mesh(
+        new THREE.PlaneGeometry(3.8, 0.42),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true })
       );
-      plumbob.scale.set(0.85, 1.45, 0.85); plumbob.position.y = 1.74; plumbob.visible = false;
-
-      const makeArm = (side) => {
-        const pivot = new THREE.Group(); pivot.position.set(side * 0.23, 0.96, 0);
-        const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.32, 8), shirt);
-        upper.position.set(0, -0.14, 0.12); upper.rotation.x = -Math.PI / 2.6;
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), skin); hand.position.set(0, -0.2, 0.26);
-        pivot.add(upper, hand); return pivot;
-      };
-      const armL = makeArm(-1), armR = makeArm(1);
-
-      const bubbleCanvas = document.createElement("canvas"); bubbleCanvas.width = 320; bubbleCanvas.height = 66;
-      drawBubble(bubbleCanvas, cfg, false);
-      const bubbleTex = new THREE.CanvasTexture(bubbleCanvas); bubbleTex.colorSpace = THREE.SRGBColorSpace;
-      const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex, transparent: true, depthTest: false }));
-      bubble.scale.set(2.15, 0.46, 1); bubble.position.set(0, 2.18, 0); bubble.visible = false;
-
-      g.add(torso, head, plumbob, armL, armR, bubble);
-      const rec = {
-        cfg, floorId, idx, isF2, group: g, armL, armR, head, plumbob, bubble,
-        bubbleCanvas, bubbleTex, phase: idx * 1.3 + Math.random() * 0.5
-      };
-      staffRecords.push(rec);
-      return rec;
     }
 
-    function refreshBubbles() {
-      staffRecords.forEach(r => {
-        drawBubble(r.bubbleCanvas, r.cfg, r.isF2 && isMeeting);
-        r.bubbleTex.needsUpdate = true;
-        const isActive = (r.floorId === selected.floorId && r.idx === activeAgentIdx) || (r.isF2 && isMeeting);
-        r.plumbob.visible = r.floorId === selected.floorId && r.idx === activeAgentIdx;
-        r.bubble.visible = isActive;
+    function createAgentFigure(st, floorId, x, z, rotY = Math.PI) {
+      const g = new THREE.Group();
+      const skin = new THREE.MeshStandardMaterial({ color: 0xe6be9e, roughness: 0.72 });
+      const shirt = new THREE.MeshStandardMaterial({ color: st.shirt, roughness: 0.65 });
+      const pants = new THREE.MeshStandardMaterial({ color: 0x262422, roughness: 0.85 });
+
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.2), pants);
+      legs.position.y = 0.31; legs.castShadow = true;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.22), shirt);
+      torso.position.y = 0.86; torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), skin);
+      head.position.y = 1.28; head.castShadow = true;
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.172, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: 0x231d19, roughness: 0.9 }));
+      hair.position.y = 1.31;
+
+      const marker = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.1, 0),
+        new THREE.MeshStandardMaterial({ color: 0xd4b072, emissive: 0xd4b072, emissiveIntensity: 0.7 })
+      );
+      marker.scale.set(0.8, 1.4, 0.8);
+      marker.position.y = 1.72;
+      marker.visible = false;
+
+      g.add(legs, torso, head, hair, marker);
+      g.position.set(x, 0.14, z);
+      g.rotation.y = rotY;
+      return { id: st.id, st, floorId, g, marker, homePos: new THREE.Vector3(x, 0.14, z), meetPos: new THREE.Vector3(x * 0.28, 0.14, z * 0.28) };
+    }
+
+    const floorGroups = {};
+    const agentRefs = [];
+    const clickTargets = [];
+
+    floors.forEach((f) => {
+      const yBase = 0.36 + f.level * H;
+      const fg = new THREE.Group();
+      fg.position.y = yBase;
+      scene.add(fg);
+      floorGroups[f.id] = fg;
+
+      // 楼板（混凝土外沿 + 温润橡木地板）
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.22, D), matConcrete);
+      slab.position.y = 0.11; slab.castShadow = true; slab.receiveShadow = true;
+      fg.add(slab);
+
+      const woodFloor = new THREE.Mesh(new THREE.BoxGeometry(W - 0.5, 0.04, D - 0.5), matOak);
+      woodFloor.position.y = 0.23; woodFloor.receiveShadow = true;
+      fg.add(woodFloor);
+
+      // 四角混凝土柱
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, H, 0.42), matConcrete);
+        col.position.set(sx * (W / 2 - 0.24), H / 2, sz * (D / 2 - 0.24));
+        col.castShadow = true; col.receiveShadow = true;
+        fg.add(col);
       });
-    }
 
-    function addRgbCase(parent, x, y, z, colorHex) {
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.72, 0.56), new THREE.MeshStandardMaterial({ color: 0x0b111d, roughness: 0.5 }));
-      box.position.set(x, y, z);
-      const fanMat = new THREE.MeshBasicMaterial({ color: colorHex });
-      rgbStrips.push({ mat: fanMat, phase: Math.random() * 6 });
-      const fanTop = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 12), fanMat);
-      fanTop.rotation.z = Math.PI / 2;
-      fanTop.position.set(x + (x < 0 ? 0.24 : -0.24), y + 0.16, z);
-      const fanBot = fanTop.clone(); fanBot.position.y = y - 0.16;
-      parent.add(box, fanTop, fanBot);
-    }
+      // 后墙 + 胡桃木饰面板
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.5, H - 0.2, 0.16), matConcreteDark);
+      backWall.position.set(0, H / 2, -D / 2 + 0.28);
+      backWall.receiveShadow = true;
+      fg.add(backWall);
 
-    function createThemedRoom(q, st, fg) {
-      const rg = new THREE.Group();
-      const w = 5.05, d = 4.55, h = 2.45;
-      const wallMat = new THREE.MeshStandardMaterial({ color: q.wallColor, roughness: 0.78 });
-      const doorMat = new THREE.MeshStandardMaterial({ color: 0x9b6b43, roughness: 0.65 });
+      const woodPanel = new THREE.Mesh(new THREE.BoxGeometry(W * 0.55, H - 0.55, 0.06), matWalnut);
+      woodPanel.position.set(-W * 0.16, H / 2 - 0.05, -D / 2 + 0.39);
+      woodPanel.receiveShadow = true;
+      fg.add(woodPanel);
 
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), wallMat); backWall.position.set(0, h / 2, -d / 2);
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.14, h, d), wallMat); sideWall.position.set(q.x < 0 ? -w / 2 : w / 2, h / 2, 0);
-      const doorSideZ = q.z < 0 ? d / 2 : -d / 2;
-      const doorWallL = new THREE.Mesh(new THREE.BoxGeometry(1.75, h, 0.14), wallMat); doorWallL.position.set(-1.62, h / 2, doorSideZ);
-      const doorWallR = new THREE.Mesh(new THREE.BoxGeometry(1.75, h, 0.14), wallMat); doorWallR.position.set(1.62, h / 2, doorSideZ);
-      const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.95, 0.08), doorMat); doorLeaf.position.set(0.35, 0.98, doorSideZ + (q.z < 0 ? 0.28 : -0.28)); doorLeaf.rotation.y = q.z < 0 ? 0.55 : -0.55;
-      rg.add(backWall, sideWall, doorWallL, doorWallR, doorLeaf);
+      // 前侧/右侧通透玻璃幕墙与黄铜竖框
+      const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(W - 0.9, H - 0.32, 0.05), matGlass);
+      frontGlass.position.set(0, H / 2, D / 2 - 0.24);
+      fg.add(frontGlass);
+      for (let i = -2; i <= 2; i++) {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.05, H - 0.24, 0.08), matBrass);
+        mullion.position.set(i * 2.1, H / 2, D / 2 - 0.24);
+        fg.add(mullion);
+      }
 
-      const ac = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.34, 0.28), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })); ac.position.set(0, 2.08, -d / 2 + 0.22);
-      const acVent = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: q.accent })); acVent.position.set(0, 1.93, -d / 2 + 0.36);
-      const fridge = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.18, 0.68), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.45 })); fridge.position.set(q.x < 0 ? -w / 2 + 0.52 : w / 2 - 0.52, 0.6, -d / 2 + 0.55);
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.06), matDarkSteel); handle.position.set(q.x < 0 ? -w / 2 + 0.88 : w / 2 - 0.88, 0.72, -d / 2 + 0.75);
-      rg.add(ac, acVent, fridge, handle);
+      // 楼层混凝土铭牌（低调极细）
+      const plaque = makePlaque(f.label);
+      plaque.position.set(-W / 2 + 2.1, 0.14, D / 2 + 0.03);
+      fg.add(plaque);
 
-      const rgbMat = new THREE.MeshBasicMaterial({ color: q.accent });
-      rgbStrips.push({ mat: rgbMat, phase: q.phase });
-      const rgbTop = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.08, 0.08), rgbMat); rgbTop.position.set(0, h - 0.04, -d / 2 + 0.1);
-      const rgbSide = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, d - 0.2), rgbMat); rgbSide.position.set(q.x < 0 ? -w / 2 + 0.1 : w / 2 - 0.1, h - 0.04, 0);
-      rg.add(rgbTop, rgbSide);
+      // 室内暖光
+      const warmLight = new THREE.PointLight(0xffcf8b, 6.5, 11, 1.8);
+      warmLight.position.set(0, H - 0.55, 0);
+      fg.add(warmLight);
 
-      const pLight = new THREE.PointLight(q.accent, 1.85, 7.2); pLight.position.set(0, 1.85, 0); rg.add(pLight); roomLights.push(pLight);
-
-      if (q.theme === "hex") {
-        const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.35); rg.add(rug);
-        for (let i = 0; i < 6; i++) {
-          const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xf97316 }));
-          hex.rotation.x = Math.PI / 2; hex.position.set(-1.1 + i * 0.44, 1.98 + (i % 2) * 0.22, -d / 2 + 0.14); rg.add(hex);
+      // 家具布局
+      if (f.id === "f1") {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.92, 0.9), matWalnut);
+        bar.position.set(-2.6, 0.68, 1.4); bar.castShadow = true; bar.receiveShadow = true;
+        const sofa = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.52, 1.1), new THREE.MeshStandardMaterial({ color: 0x7c6a56, roughness: 0.88 }));
+        sofa.position.set(2.5, 0.48, -1.6); sofa.castShadow = true;
+        const table = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.42, 0.9), matOak);
+        table.position.set(2.5, 0.43, 0.0); table.castShadow = true;
+        fg.add(bar, sofa, table);
+      } else {
+        const deskCount = f.id === "f5" ? 2 : 4;
+        for (let i = 0; i < deskCount; i++) {
+          const dx = (i % 2 === 0 ? -2.6 : 2.6);
+          const dz = (i < 2 ? -1.8 : 1.7);
+          const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.09, 0.95), matWalnut);
+          desk.position.set(dx, 0.95, dz); desk.castShadow = true; desk.receiveShadow = true;
+          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 0.04), new THREE.MeshStandardMaterial({ color: 0x1e252c, emissive: 0x3b4e63, emissiveIntensity: 0.45 }));
+          mon.position.set(dx, 1.32, dz - 0.25);
+          fg.add(desk, mon);
         }
-        addRgbCase(rg, -1.55, 0.42, -0.35, 0x38bdf8);
-      } else if (q.theme === "neon") {
-        const rug = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24), new THREE.MeshStandardMaterial({ color: 0x2a1438, roughness: 0.9 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0.42);
-        const cove = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.1, 0.12), new THREE.MeshBasicMaterial({ color: 0xe879f9 })); cove.position.set(0, h - 0.14, -d / 2 + 0.15);
-        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.65, 0.07), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); vBar.position.set(q.x < 0 ? -w / 2 + 0.14 : w / 2 - 0.14, 1.0, 0.4);
-        rg.add(rug, cove, vBar);
-        addRgbCase(rg, -1.6, 0.42, -0.35, 0xe879f9);
-      } else if (q.theme === "grid") {
-        const circuitWall = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.25), new THREE.MeshBasicMaterial({ map: circuitTex })); circuitWall.position.set(0, 1.88, -d / 2 + 0.1);
-        const micArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.65, 0.06), matDarkSteel); micArm.position.set(0.95, 1.15, -0.35);
-        const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.55), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 })); drawer.position.set(1.38, 0.36, -0.45);
-        rg.add(circuitWall, micArm, drawer);
-        addRgbCase(rg, 1.55, 0.42, -0.35, 0x22d3ee);
-      } else {
-        const peg = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), new THREE.MeshBasicMaterial({ map: pegTex })); peg.position.set(0, 1.85, -d / 2 + 0.1);
-        const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })); fan.rotation.x = Math.PI / 2; fan.position.set(1.42, 1.12, -0.32);
-        rg.add(peg, fan);
-        addRgbCase(rg, -1.52, 0.42, -0.35, 0xef4444);
       }
 
-      const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.64), new THREE.MeshBasicMaterial({ map: createLabelTexture(q.label, "#f0d399") }));
-      badge.rotation.x = -Math.PI / 2; badge.position.set(0, 0.04, q.z < 0 ? 1.55 : -1.55); rg.add(badge);
-
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.1, 0.9), matWoodDark); desk.position.set(0, 0.78, -0.55); rg.add(desk);
-      if (q.theme === "neon") {
-        [-0.86, 0, 0.86].forEach(mx => { const mon = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.52), new THREE.MeshBasicMaterial({ map: screenTexs.neon })); mon.position.set(mx, 1.18, -0.78); rg.add(mon); });
-      } else if (q.theme === "grid") {
-        [-0.62, 0.62].forEach(mx => { const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.54), new THREE.MeshBasicMaterial({ map: screenTexs.grid })); mon.position.set(mx, 1.16, -0.78); rg.add(mon); });
-        const topMon = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.56), new THREE.MeshBasicMaterial({ map: screenTexs.grid })); topMon.position.set(0, 1.78, -0.82); rg.add(topMon);
-      } else {
-        const tex = q.theme === "hex" ? screenTexs.hex : screenTexs.peg;
-        [-0.62, 0.62].forEach(mx => { const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.58), new THREE.MeshBasicMaterial({ map: tex })); mon.position.set(mx, 1.2, -0.78); rg.add(mon); });
-      }
-
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.1, 0.54), new THREE.MeshStandardMaterial({ color: q.chair, roughness: 0.6 })); chair.position.set(0, 0.48, 0.28); rg.add(chair);
-
-      rg.position.set(q.x, 0.14, q.z); fg.add(rg);
-
-      const charRec = createSimCharacter(st, "f2", q.idx, true);
-      const homePos = new THREE.Vector3(q.x, 0.12, q.z + 0.28);
-      const meetPos = new THREE.Vector3(q.x < 0 ? -0.9 : 0.9, 0.12, q.z < 0 ? -0.85 : 0.85);
-      charRec.group.position.copy(homePos); charRec.group.rotation.y = Math.PI;
-      fg.add(charRec.group);
-      f2Agents.push({ id: st.id, rec: charRec, homePos, meetPos, homeRotY: Math.PI, meetRotY: Math.atan2(-meetPos.x, -meetPos.z) });
-    }
-
-    function build2FCrossRooms(f, fg) {
-      const corH = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.3, 0.08, 2.0), new THREE.MeshStandardMaterial({ color: 0x0e182b, roughness: 0.85 })); corH.position.set(0, 0.14, 0);
-      const corV = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, TOWER_D - 0.3), new THREE.MeshStandardMaterial({ color: 0x0e182b, roughness: 0.85 })); corV.position.set(0, 0.14, 0);
-      const guideH = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 1.2, 0.03, 0.1), new THREE.MeshBasicMaterial({ color: 0x5eead4 })); guideH.position.set(0, 0.19, 0);
-      const guideV = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, TOWER_D - 1.2), new THREE.MeshBasicMaterial({ color: 0x5eead4 })); guideV.position.set(0, 0.19, 0);
-      fg.add(corH, corV, guideH, guideV);
-
-      const quadrants = [
-        { idx: 0, label: "R1", x: -3.75, z: -3.55, theme: "hex",  wallColor: 0x1e3a5f, accent: 0x38bdf8, chair: 0xf97316, phase: 0.0 },
-        { idx: 1, label: "R2", x: 3.75,  z: -3.55, theme: "neon", wallColor: 0x2a1438, accent: 0xe879f9, chair: 0xd946ef, phase: 1.5 },
-        { idx: 2, label: "R3", x: -3.75, z: 3.55,  theme: "grid", wallColor: 0x151e36, accent: 0x22d3ee, chair: 0x38bdf8, phase: 3.0 },
-        { idx: 3, label: "R4", x: 3.75,  z: 3.55,  theme: "peg",  wallColor: 0x103352, accent: 0x0ea5e9, chair: 0xef4444, phase: 4.5 }
-      ];
-      quadrants.forEach(q => createThemedRoom(q, f.staff[q.idx], fg));
-    }
-
-    function buildCafeFloor(f, fg) {
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.96, 0.88), matWoodDark); counter.position.set(-3.2, 0.56, 2.8);
-      const top = new THREE.Mesh(new THREE.BoxGeometry(3.92, 0.08, 0.98), matGold); top.position.set(-3.2, 1.06, 2.8);
-      const sofa = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.44, 1.15), new THREE.MeshStandardMaterial({ color: 0xd98a55, roughness: 0.8 })); sofa.position.set(2.6, 0.32, -2.0);
-      const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.95), matWood); table.position.set(2.6, 0.3, -0.2);
-      fg.add(counter, top, sofa, table);
-
-      const coords = [[-3.2, 0.08, 1.9], [1.5, 0.04, -1.9], [0.2, 0.08, -0.2], [3.7, 0.04, -1.9]];
-      f.staff.forEach((st, i) => { const p = createSimCharacter(st, f.id, i, false).group; p.position.set(...coords[i]); fg.add(p); });
-    }
-
-    function buildOfficeFloor(f, fg) {
-      const list = f.staff;
-      const spacing = f.id === "f5" ? 3.8 : 2.5;
-      list.forEach((st, idx) => {
-        const g = new THREE.Group();
-        const xPos = (idx - (list.length - 1) / 2) * spacing;
-        const zPos = idx % 2 === 0 ? 2.4 : -2.4;
-        const desk = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.92), matWood); desk.position.set(0, 0.78, 0);
-        const mon = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.54), new THREE.MeshBasicMaterial({ map: screenTexs.hex })); mon.position.set(0, 1.18, -0.25);
-        const person = createSimCharacter(st, f.id, idx, false).group; person.position.set(0, -0.02, 0.5); person.rotation.y = Math.PI;
-        g.add(desk, mon, person);
-        g.position.set(xPos, 0.12, zPos);
-        g.rotation.y = idx % 2 === 0 ? -Math.PI * 0.62 : Math.PI * 0.62;
-        fg.add(g);
+      // 员工摆放
+      f.staff.forEach((st, idx) => {
+        const ang = (idx / f.staff.length) * Math.PI * 2;
+        const px = Math.cos(ang) * 2.55;
+        const pz = Math.sin(ang) * 1.95;
+        const ref = createAgentFigure(st, f.id, px, pz, -ang + Math.PI / 2);
+        fg.add(ref.g);
+        agentRefs.push(ref);
       });
-    }
 
-    floors.forEach(f => {
-      const fg = new THREE.Group(); fg.position.y = f.level * FLOOR_H; scene.add(fg); floorGroups[f.id] = fg;
-
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W - 0.12, 0.14, TOWER_D - 0.12), new THREE.MeshStandardMaterial({ color: f.floorHex, roughness: 0.82 }));
-      plate.position.y = 0.07; fg.add(plate);
-
-      const border = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TOWER_W + 0.12, FLOOR_H - 0.12, TOWER_D + 0.12)), new THREE.LineBasicMaterial({ color: 0xf0d399, transparent: true, opacity: 0.25 }));
-      border.position.y = FLOOR_H / 2; fg.add(border); floorBorders[f.id] = border;
-
-      if (f.id === "f1") buildCafeFloor(f, fg);
-      else if (f.id === "f2") build2FCrossRooms(f, fg);
-      else buildOfficeFloor(f, fg);
-
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(TOWER_W, FLOOR_H - 0.24, TOWER_D), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.position.y = FLOOR_H / 2; hit.userData = { floorId: f.id, isWc: false }; fg.add(hit); clickableMeshes.push(hit);
-
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.1), new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.status] || 0x34d399 }));
-      strip.position.set(TOWER_W / 2 - 0.9, FLOOR_H - 0.08, TOWER_D / 2 + 0.18); fg.add(strip); statusStrips[f.id] = strip;
-
-      const wc = new THREE.Mesh(new THREE.BoxGeometry(1.42, FLOOR_H - 0.24, 2.45), matWc);
-      wc.position.set(TOWER_W / 2 + 0.8, FLOOR_H / 2, 0); wc.userData = { floorId: f.id, isWc: true }; fg.add(wc); clickableMeshes.push(wc);
-
-      const wcB = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.56, FLOOR_H - 0.14, 2.58)), new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0 }));
-      wcB.position.copy(wc.position); fg.add(wcB); wcBorders[f.id] = wcB;
-
-      const orb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), new THREE.MeshBasicMaterial({ color: STATUS_HEX[f.wc.status] || 0x34d399 }));
-      orb.position.set(TOWER_W / 2 + 1.54, FLOOR_H / 2, 0); fg.add(orb); wcOrbs[f.id] = orb;
+      // 点击选中热区
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.y = H / 2;
+      hit.userData = { floorId: f.id };
+      fg.add(hit);
+      clickTargets.push(hit);
     });
 
-    function syncStatusLights() {
-      floors.forEach(f => {
-        statusStrips[f.id].material.color.setHex(STATUS_HEX[f.status] || 0x34d399);
-        wcOrbs[f.id].material.color.setHex(STATUS_HEX[f.wc.status] || 0x34d399);
-      });
+    // ==================== 屋顶花园（ROOFTOP） ====================
+    const roofY = 0.36 + 5 * H;
+    const roofGroup = new THREE.Group();
+    roofGroup.position.y = roofY;
+    scene.add(roofGroup);
+
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.26, D), matConcrete);
+    roofSlab.position.y = 0.13; roofSlab.receiveShadow = true; roofSlab.castShadow = true;
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(W - 1.2, 0.08, D - 1.2), matFoliageDark);
+    lawn.position.y = 0.28; lawn.receiveShadow = true;
+    const stairBox = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.0, 2.8), matConcrete);
+    stairBox.position.set(-2.2, 1.25, -2.0); stairBox.castShadow = true; stairBox.receiveShadow = true;
+    roofGroup.add(roofSlab, lawn, stairBox);
+    roofGroup.add(createTree(2.8, 0.28, -2.2, 1.05));
+    roofGroup.add(createTree(-3.4, 0.28, 2.4, 0.92));
+
+    // 屋顶铜牌
+    const signCanvas = document.createElement("canvas");
+    signCanvas.width = 512; signCanvas.height = 128;
+    const sctx = signCanvas.getContext("2d");
+    sctx.fillStyle = "rgba(0,0,0,0)"; sctx.clearRect(0, 0, 512, 128);
+    sctx.fillStyle = "#e7c98a";
+    sctx.font = "700 68px sans-serif";
+    sctx.textAlign = "center"; sctx.textBaseline = "middle";
+    sctx.fillText("ATELIER HQ", 256, 64);
+    const signMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 0.85),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(signCanvas), transparent: true })
+    );
+    signMesh.position.set(2.9, 1.25, D / 2 - 0.15);
+    roofGroup.add(signMesh);
+
+    // ==================== 自由小猫（GLB 自动加载 + 几何体兜底） ====================
+    let catObj = null;
+    const catWaypoints = [
+      new THREE.Vector3(0, 0.28, 2.6),
+      new THREE.Vector3(3.8, 0.28, 0.5),
+      new THREE.Vector3(-3.6, 0.28, -0.4),
+      new THREE.Vector3(2.2, 0.28, -2.6),
+      new THREE.Vector3(-1.4, 0.28, 2.2)
+    ];
+    let catTarget = catWaypoints[1].clone();
+    let catWaitUntil = 0;
+
+    function buildFallbackCat() {
+      const g = new THREE.Group();
+      const fur = new THREE.MeshStandardMaterial({ color: 0xc97b42, roughness: 0.78 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.48), fur); body.position.y = 0.18; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), fur); head.position.set(0, 0.3, 0.28); head.castShadow = true;
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 8), fur); tail.position.set(0, 0.34, -0.26); tail.rotation.x = 0.5;
+      g.add(body, head, tail);
+      return g;
     }
+
+    async function initCat() {
+      const loader = new GLTFLoader();
+      try {
+        const gltf = await loader.loadAsync("./assets/models/cat.glb");
+        catObj = gltf.scene;
+        catObj.scale.setScalar(0.65);
+        catObj.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      } catch {
+        catObj = buildFallbackCat();
+      }
+      catObj.position.copy(catWaypoints[0]);
+      floorGroups["f2"].add(catObj);
+    }
+    initCat();
+
+    function updateCat(t) {
+      if (!catObj) return;
+      if (t < catWaitUntil) {
+        catObj.position.y = 0.28 + Math.sin(t * 2.5) * 0.015;
+        return;
+      }
+      const delta = catTarget.clone().sub(catObj.position);
+      delta.y = 0;
+      if (delta.length() < 0.2) {
+        catWaitUntil = t + 2.2 + Math.random() * 2.8;
+        catTarget = catWaypoints[Math.floor(Math.random() * catWaypoints.length)].clone();
+        return;
+      }
+      delta.normalize();
+      catObj.position.addScaledVector(delta, 0.028);
+      catObj.position.y = 0.28 + Math.abs(Math.sin(t * 9)) * 0.04;
+      catObj.rotation.y += (Math.atan2(delta.x, delta.z) - catObj.rotation.y) * 0.1;
+    }
+
+    // ==================== 视角与 HUD ====================
+    function applyVisibility() {
+      const targetFloor = floors.find((x) => x.id === activeView);
+      floors.forEach((f) => {
+        floorGroups[f.id].visible = !cutaway || !targetFloor || f.level <= targetFloor.level;
+      });
+      roofGroup.visible = !cutaway || activeView === "ALL" || activeView === "ROOF";
+    }
+
+    function setView(viewId) {
+      activeView = viewId;
+      if (viewId === "ALL") {
+        desiredPos = ALL_POS.clone();
+        desiredTgt = ALL_TGT.clone();
+      } else if (viewId === "ROOF") {
+        desiredTgt = new THREE.Vector3(0, roofY + 0.8, 0);
+        desiredPos = new THREE.Vector3(14, roofY + 10, 16);
+      } else {
+        const f = floors.find((x) => x.id === viewId);
+        if (f) {
+          const y = 0.36 + f.level * H + 1.2;
+          desiredTgt = new THREE.Vector3(0, y, 0);
+          desiredPos = new THREE.Vector3(13.5, y + 6.5, 16.5);
+        }
+      }
+      applyVisibility();
+      renderHUD();
+    }
+
+    function renderHUD() {
+      const totalAgents = floors.reduce((s, f) => s + f.staff.length, 0);
+      document.getElementById("metaCount").textContent = `${totalAgents} AGENTS`;
+
+      const tabs = [
+        ...floors.map((f) => ({ id: f.id, text: f.no })),
+        { id: "ROOF", text: "ROOF" },
+        { id: "ALL", text: "ALL" }
+      ];
+      document.getElementById("floorTabs").innerHTML = tabs
+        .map((t) => `<button class="ftab ${activeView === t.id ? "active" : ""}" data-id="${t.id}">${t.text}</button>`)
+        .join("");
+      document.querySelectorAll(".ftab").forEach((b) => (b.onclick = () => setView(b.dataset.id)));
+
+      const f = floors.find((x) => x.id === activeView) || floors[1];
+      document.getElementById("dockTitle").textContent = activeView === "ALL" ? "ATELIER TOWER · AI WORKSPACE" : f.label;
+      document.getElementById("metaStatus").textContent = isMeeting ? "MEETING" : f.status;
+
+      document.getElementById("drawerBody").innerHTML = `
+        <div class="staff-grid">
+          ${f.staff
+            .map(
+              (st) => `
+            <div class="staff-card ${activeAgentId === st.id ? "active" : ""}" data-aid="${st.id}">
+              <b>${st.name}</b>
+              <input data-aid="${st.id}" value="${st.doing}" />
+            </div>`
+            )
+            .join("")}
+        </div>
+        <div class="drawer-foot">
+          <input class="note-input" id="floorNote" value="${f.note}" />
+          <button class="pill-btn" id="btnReset">重置</button>
+        </div>
+      `;
+
+      document.querySelectorAll(".staff-card").forEach((card) => {
+        card.onclick = () => {
+          activeAgentId = card.dataset.aid;
+          agentRefs.forEach((r) => (r.marker.visible = r.id === activeAgentId));
+          renderHUD();
+        };
+      });
+      document.querySelectorAll(".staff-card input").forEach((inp) => {
+        inp.onclick = (e) => e.stopPropagation();
+        inp.oninput = (e) => {
+          const st = f.staff.find((s) => s.id === e.target.dataset.aid);
+          if (st) { st.doing = e.target.value; save(); }
+        };
+      });
+      document.getElementById("floorNote").oninput = (e) => { f.note = e.target.value; save(); };
+      document.getElementById("btnReset").onclick = () => {
+        floors = structuredClone(DEFAULT_FLOORS);
+        isMeeting = false;
+        save();
+        renderHUD();
+        toast("已恢复默认");
+      };
+    }
+
+    document.getElementById("btnMeeting").onclick = (e) => {
+      isMeeting = !isMeeting;
+      e.target.classList.toggle("active", isMeeting);
+      e.target.textContent = isMeeting ? "散会" : "开会";
+      toast(isMeeting ? "2F 召集开会" : "已散会回位");
+      renderHUD();
+    };
+    document.getElementById("btnCutaway").onclick = (e) => {
+      cutaway = !cutaway;
+      e.target.classList.toggle("active", cutaway);
+      applyVisibility();
+    };
+    document.getElementById("btnDrawer").onclick = (e) => {
+      drawerOpen = !drawerOpen;
+      e.target.classList.toggle("active", drawerOpen);
+      document.getElementById("dock").classList.toggle("open", drawerOpen);
+    };
 
     const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     let down = { x: 0, y: 0 };
-    canvas.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY }; });
-    canvas.addEventListener("pointerup", e => {
+    canvas.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener("pointerup", (e) => {
       if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
-      pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+      pointer.x = (e.clientX / innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickableMeshes, false);
-      if (hits.length) selectUnit(hits[0].object.userData.floorId, hits[0].object.userData.isWc, true);
+      const hits = raycaster.intersectObjects(clickTargets, false);
+      if (hits.length) setView(hits[0].object.userData.floorId);
     });
 
-    function applyCutaway(target) {
-      floors.forEach(x => {
-        floorGroups[x.id].visible = !godCutaway || x.level <= target.level;
-        floorBorders[x.id].material.opacity = x.id === target.id && !selected.isWc ? 0.9 : 0.14;
-      });
-      roofSign.visible = !godCutaway || target.level === 4;
-      refreshBubbles();
-    }
-
-    function focusGodAngle(f) {
-      const y = f.level * FLOOR_H + 0.6;
-      desiredTarget = new THREE.Vector3(0, y, 0);
-      desiredCamPos = new THREE.Vector3(12.5, y + 13.5, 17.5);
-    }
-
-    function selectUnit(floorId, isWc = false, zoom = false) {
-      selected = { floorId, isWc }; activeAgentIdx = 0;
-      const f = floors.find(x => x.id === floorId);
-      floors.forEach(x => { wcBorders[x.id].material.opacity = x.id === floorId && isWc ? 1 : 0; });
-      applyCutaway(f);
-      targetElevatorY = f.level * FLOOR_H + 1.4;
-      if (zoom) focusGodAngle(f);
-      renderNav(); renderDrawer();
-    }
-    window.__select = selectUnit;
-
-    function renderNav() {
-      document.getElementById("floorNav").innerHTML = [...floors].reverse().map(f =>
-        `<button class="fbtn ${selected.floorId === f.id ? "active" : ""}" onclick="window.__select('${f.id}',false,true)">${f.no}</button>`
-      ).join("");
-    }
-
-    function applyCollapseUI() {
-      const drawer = document.getElementById("drawer");
-      const btn = document.getElementById("btnFold");
-      drawer.classList.toggle("collapsed", drawerCollapsed);
-      if (btn) btn.textContent = drawerCollapsed ? "展开" : "收起";
-    }
-
-    function renderKanbanHTML() {
-      const cols = ["待办", "进行中", "卡点兜底", "已完成"];
-      return `<div class="kanban">` + cols.map(col => {
-        const items = floors.filter(f => (col === "待办" ? f.status === "待验收" : f.status === col));
-        return `<div class="kb-col"><div class="kb-head"><span>${col === "待办" ? "待验收" : col}</span><span>${items.length}</span></div>${items.map(f => `<div class="kb-card" onclick="window.__select('${f.id}',false,true)"><b>${f.no} · ${f.name.split(" · ")[0]}</b>${f.staff[0]?.doing || ""}</div>`).join("")}</div>`;
-      }).join("") + `</div>`;
-    }
-
-    function renderDrawer() {
-      const f = floors.find(x => x.id === selected.floorId);
-      const drawer = document.getElementById("drawer");
-      if (selected.isWc) {
-        drawer.innerHTML = `<div class="drawer-head"><div><div class="drawer-title">${f.wc.name}</div><div class="drawer-sub">${f.no} ${f.name}</div></div><div class="head-right"><select class="status-sel" id="wcS">${["空闲","占用中","清洁中"].map(s=>`<option ${f.wc.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="btn" id="btnFold">${drawerCollapsed?"展开":"收起"}</button></div></div><div class="drawer-body"><textarea class="note" id="wcN">${f.wc.note}</textarea><div class="actions"><button class="btn" onclick="window.__select('${f.id}',false,true)">返回 ${f.no}</button></div></div>`;
-        document.getElementById("wcS").onchange = e => { f.wc.status = e.target.value; saveFloors(); showToast(`${f.wc.name} 已更新`); };
-        document.getElementById("wcN").oninput = e => { f.wc.note = e.target.value; saveFloors(); };
-      } else {
-        drawer.innerHTML = `
-          <div class="drawer-head">
-            <div><div class="drawer-title">${f.no} · ${f.name}</div><div class="drawer-sub">${f.summary}</div></div>
-            <div class="head-right">
-              <select class="status-sel" id="flS">${["进行中","卡点兜底","待验收","已完成"].map(s=>`<option ${f.status===s?"selected":""}>${s}</option>`).join("")}</select>
-              <button class="btn" id="btnFold">${drawerCollapsed?"展开":"收起"}</button>
-            </div>
-          </div>
-          <div class="drawer-body">
-            <div class="tabs"><button class="tab ${drawerTab==="staff"?"active":""}" id="tS">员工状态</button><button class="tab ${drawerTab==="kanban"?"active":""}" id="tK">Kanban 看板</button></div>
-            ${drawerTab === "kanban" ? renderKanbanHTML() : `<div class="staff-live">${f.staff.map((st,i)=>`<div class="staff-row ${i===activeAgentIdx?"active":""}" onclick="window.__focusAgent(${i})"><div class="staff-top"><span>${st.name}<span class="staff-role">${st.role}</span></span><select class="status-sel mS" data-i="${i}"><option value="work" ${st.mode==="work"?"selected":""}>干活中</option><option value="snack" ${st.mode==="snack"?"selected":""}>摸鱼/吃东西</option></select></div><input class="staff-input sI" data-i="${i}" value="${st.doing}" placeholder="输入正在干嘛..." /></div>`).join("")}</div>`}
-            <textarea class="note" id="flN">${f.note}</textarea>
-            <div class="actions"><button class="btn btn-gold" id="cP">复制派工口令</button><button class="btn" id="cL">复制兜底口令</button><button class="btn" onclick="window.__select('${f.id}',true,false)">看 ${f.no} WC</button></div>
-          </div>`;
-        document.getElementById("tS").onclick = () => { drawerTab = "staff"; renderDrawer(); };
-        document.getElementById("tK").onclick = () => { drawerTab = "kanban"; renderDrawer(); };
-        document.getElementById("flS").onchange = e => { f.status = e.target.value; saveFloors(); showToast(`${f.no} 状态已更新`); };
-        document.querySelectorAll(".mS").forEach(el => el.onchange = e => { f.staff[e.target.dataset.i].mode = e.target.value; saveFloors(); });
-        document.querySelectorAll(".sI").forEach(el => el.oninput = e => { f.staff[e.target.dataset.i].doing = e.target.value; saveFloors(); });
-        document.getElementById("flN").oninput = e => { f.note = e.target.value; saveFloors(); };
-        document.getElementById("cP").onclick = () => copyText(`${f.cmdPrimary}\n当前备注：${f.note}`, `已复制 ${f.no} 派工口令`);
-        document.getElementById("cL").onclick = () => copyText(`${f.cmdLead}\n当前备注：${f.note}`, `已复制 ${f.no} 兜底口令`);
-      }
-      document.getElementById("btnFold").onclick = () => { drawerCollapsed = !drawerCollapsed; applyCollapseUI(); };
-      applyCollapseUI();
-    }
-    window.__focusAgent = i => { activeAgentIdx = i; refreshBubbles(); renderDrawer(); };
-
-    function setMeeting(flag) {
-      isMeeting = !!flag;
-      const btn = document.getElementById("btnMeeting");
-      btn.textContent = isMeeting ? "散会回房" : "召集开会";
-      btn.classList.toggle("btn-sim", isMeeting);
-      refreshBubbles();
-      showToast(isMeeting ? "R1~R4 已前往走廊中心开会" : "已散会，返回各自房间");
-      if (isMeeting) selectUnit("f2", false, true);
-    }
-
-    document.getElementById("btnMeeting").onclick = () => setMeeting(!isMeeting);
-    document.getElementById("btnGodView").onclick = e => {
-      godCutaway = !godCutaway; e.target.classList.toggle("btn-gold", godCutaway);
-      const f = floors.find(x => x.id === selected.floorId) || floors[1];
-      applyCutaway(f); if (godCutaway) focusGodAngle(f);
-      showToast(godCutaway ? "已开启上帝切层透视" : "已显示全部楼层");
-    };
-    document.getElementById("btnOverview").onclick = () => {
-      godCutaway = false; document.getElementById("btnGodView").classList.remove("btn-gold");
-      floors.forEach(x => floorGroups[x.id].visible = true); roofSign.visible = true;
-      refreshBubbles();
-      desiredCamPos = OVERVIEW_POS.clone(); desiredTarget = OVERVIEW_TARGET.clone();
-      showToast("已切回整栋楼视角");
-    };
-    document.getElementById("btnResetData").onclick = () => {
-      floors = structuredClone(DEFAULT_FLOORS); setMeeting(false);
-      saveFloors(); selectUnit(selected.floorId, selected.isWc, false); showToast("已恢复默认数据");
-    };
-
+    // 预留 AI Agent 外部接口
     window.ATELIER_AGENT_API = {
-      setAgentStatus(agentId, { mode, doing } = {}) {
+      setAgentStatus(agentId, { doing } = {}) {
         for (const f of floors) {
-          const st = f.staff.find(s => s.id === agentId || s.name === agentId);
-          if (st) { if (mode) st.mode = mode; if (doing !== undefined) st.doing = doing; saveFloors(); renderDrawer(); return true; }
+          const st = f.staff.find((s) => s.id === agentId || s.name === agentId);
+          if (st) { if (doing !== undefined) st.doing = doing; save(); renderHUD(); return true; }
         }
         return false;
       },
-      setFloorStatus(floorId, status) {
-        const f = floors.find(x => x.id === floorId || x.no === floorId);
-        if (!f) return false; f.status = status; saveFloors(); renderDrawer(); return true;
-      },
-      triggerMeeting(flag = true) { setMeeting(flag); },
-      focusFloor(floorId) {
-        const f = floors.find(x => x.id === floorId || x.no === floorId);
-        if (!f) return false; selectUnit(f.id, false, true); return true;
-      },
+      triggerMeeting(flag = true) { isMeeting = !!flag; renderHUD(); },
+      focusFloor(id) { setView(id); },
       getState() { return structuredClone(floors); }
     };
 
-    window.addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
 
-    const clock = new THREE.Clock(), tmp = new THREE.Color();
+    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      elevatorCab.position.y += (targetElevatorY - elevatorCab.position.y) * 0.1;
 
-      rgbStrips.forEach((item, i) => { tmp.setHSL((t * 0.12 + item.phase + i * 0.06) % 1, 0.82, 0.6); item.mat.color.copy(tmp); });
-      roomLights.forEach((light, i) => { light.intensity = 1.85 + Math.sin(t * 1.5 + i * 1.3) * 0.25; });
-
-      f2Agents.forEach(a => {
-        a.rec.group.position.lerp(isMeeting ? a.meetPos : a.homePos, 0.04);
-        const tr = isMeeting ? a.meetRotY : a.homeRotY;
-        a.rec.group.rotation.y += (tr - a.rec.group.rotation.y) * 0.08;
-      });
-
-      if (desiredCamPos && desiredTarget) {
-        camera.position.lerp(desiredCamPos, 0.08); controls.target.lerp(desiredTarget, 0.08);
-        if (camera.position.distanceTo(desiredCamPos) < 0.08 && controls.target.distanceTo(desiredTarget) < 0.08) { desiredCamPos = null; desiredTarget = null; }
+      if (desiredPos && desiredTgt) {
+        camera.position.lerp(desiredPos, 0.08);
+        controls.target.lerp(desiredTgt, 0.08);
+        if (camera.position.distanceTo(desiredPos) < 0.08) { desiredPos = null; desiredTgt = null; }
       }
 
-      staffRecords.forEach(r => {
-        r.plumbob.rotation.y = t * 2.2;
-        r.plumbob.position.y = 1.74 + Math.sin(t * 3 + r.phase) * 0.06;
-        if (r.isF2 && isMeeting) {
-          r.armL.rotation.x = Math.sin(t * 3 + r.phase) * 0.22;
-          r.armR.rotation.x = -Math.sin(t * 3 + r.phase) * 0.22;
-          r.head.rotation.y = Math.sin(t * 1.5 + r.phase) * 0.2;
-        } else if (r.cfg.mode === "snack") {
-          r.armR.rotation.x = -0.5 + Math.sin(t * 4.2 + r.phase) * 0.25;
-          r.head.rotation.y = Math.sin(t * 1.8 + r.phase) * 0.2;
-        } else {
-          r.armL.rotation.x = Math.sin(t * 6.5 + r.phase) * 0.1;
-          r.armR.rotation.x = -Math.sin(t * 6.5 + r.phase) * 0.1;
-          r.head.rotation.y = 0;
+      agentRefs.forEach((r) => {
+        if (r.floorId === "f2") {
+          r.g.position.lerp(isMeeting ? r.meetPos : r.homePos, 0.05);
+        }
+        if (r.marker.visible) {
+          r.marker.rotation.y = t * 2.2;
+          r.marker.position.y = 1.72 + Math.sin(t * 3) * 0.05;
         }
       });
 
-      controls.update(); renderer.render(scene, camera);
+      updateCat(t);
+      controls.update();
+      renderer.render(scene, camera);
     }
 
-    syncStatusLights();
-    selectUnit("f2", false, true);
+    renderHUD();
     animate();
   </script>
 </body>
