@@ -157,7 +157,7 @@ function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.
 
 /* ================= 渲染器 ================= */
 const renderer = new THREE.WebGLRenderer({ canvas: $("scene"), antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -179,7 +179,7 @@ controls.maxPolarAngle = Math.PI * 0.48;
 const hemi = new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 0.75);
 const sun = new THREE.DirectionalLight(0xfff4e6, 1.7);
 sun.position.set(20, 45, 28); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(matchMedia("(pointer: coarse)").matches ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 35, bottom: -30, near: 5, far: 120 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(hemi, sun);
@@ -396,6 +396,7 @@ function cabinet(f, x, z, w, d, h, m = M.walnut) {
   for (let i = 0; i < n; i++) box(g, .03, .18, .02, M.alu, -w / 2 + (i + .5) * w / n, h * .65, d / 2 + .01);
   block(f, x, z, w, d, .06);
 }
+const upper = [], doors = [];
 // 室内隔墙 (x1,z1)->(x2,z2)，只支持横向或纵向；门口留空即可
 function wall(f, x1, z1, x2, z2, type = "glass") {
   const horiz = Math.abs(z2 - z1) < .01, len = Math.abs(horiz ? x2 - x1 : z2 - z1), x = (x1 + x2) / 2, z = (z1 + z2) / 2;
@@ -405,6 +406,7 @@ function wall(f, x1, z1, x2, z2, type = "glass") {
     box(g, w, .06, d, M.dark, 0, 2.13, 0); box(g, w, .1, d, M.dark, 0, .05, 0);
     for (let k = 0; k <= Math.ceil(len / 1.4); k++) { const o = -len / 2 + k * len / Math.ceil(len / 1.4); box(g, .06, 2.1, .06, M.dark, horiz ? o : 0, 1.05, horiz ? 0 : o); }
   } else box(g, w, type === "low" ? 1.25 : 2.0, d, type === "low" ? M.cream : M.wall, 0, type === "low" ? .625 : 1.0, 0);
+  if (type !== "low") { const b = type === "glass" ? 2.16 : 2.0, t = H - .2 - b; upper.push(box(g, w, t, type === "glass" ? d * .5 : d, type === "glass" ? glassMat : M.wall, 0, b + t / 2, 0)); }
   block(f, x, z, w, d, .03);
 }
 function rug(f, x, z, w, d, color) { const o = box(f.inner, w, .015, d, mat(color, 1), x, .008, z); o.castShadow = false; }
@@ -586,6 +588,74 @@ const F = floors;
   for (const [x, z] of [[-11.2, .2], [11.2, 7.2], [1, -7], [-4.2, -7]]) plant(f, x, z);
 })();
 
+/* ================= 办公室门 [楼层, x, z, 横墙?, 门宽, 房间 x1,x2,z1,z2] ================= */
+[["3F",-6,-5.6,0,1.2,-12,-6,-8,-2.7],["3F",-6,-.3,0,1.2,-12,-6,-2.7,2.6],["3F",-6,5,0,1.2,-12,-6,2.6,8],["3F",-2.6,-3,1,1.6,-6,3,-8,-3],["3F",8.6,-1.8,0,1.2,8.6,12,-3.4,.4],
+ ["2F",-3.6,3.1,0,1.8,-12,-3.6,-.8,8],["4F",3.4,1.8,0,1.6,3.4,12,-2.2,5.4],["5F",-1.8,-1,0,1.6,-12,-1.8,-8,1],["6F",-5,-2.8,0,1.6,-12,-5,-8,-.6],["6F",4.6,1.6,0,1.6,4.6,12,-1.6,5]
+].forEach(([id, x, z, h, w, x1, x2, z1, z2]) => {
+  const f = F[id], hinge = prop(f, h ? x - w / 2 : x, h ? z : z - w / 2), leaf = new THREE.Group(); leaf.rotation.y = h ? 0 : -Math.PI / 2; hinge.add(leaf);
+  box(leaf, w - .04, 2.1, .07, M.walnut, w / 2, 1.05, 0, .02); box(leaf, .12, .05, .16, M.alu, w - .18, 1.02, 0);
+  const g = prop(f, x, z, h ? 0 : Math.PI / 2); box(g, w, .08, .14, M.dark, 0, 2.14, 0); upper.push(box(g, w, H - 2.38, .1, M.wall, 0, 2.18 + (H - 2.38) / 2, 0));
+  doors.push({ id, x, z, h, leaf, base: leaf.rotation.y, open: 0, hold: 0, in: (p) => p.x > x1 && p.x < x2 && p.z > z1 && p.z < z2 });
+});
+// 员工进门：先敲门，里面同意才开
+function knock(a, dt) {
+  const r = a.body.root.position;
+  for (const d of doors) {
+    if (d.id !== a.floor || Math.hypot(r.x - d.x, r.z - d.z) > 1.05) continue;
+    const side = (p) => Math.sign(d.h ? p.z - d.z : p.x - d.x);
+    if (!a.path.slice(0, 9).some((p) => p.x !== undefined && side(p) !== side(r))) continue;
+    const host = !d.in(r) && !(a.home === d.id && a.desk && d.in(a.desk)) && agents.find((o) => o !== a && o.present && !o.riding && o.floor === d.id && o.sitting && d.in(o.body.root.position));
+    if (host && a.permit !== d) {
+      if (!a.knockT) say(a, "叩叩～可以进来吗？", 1.6);
+      const before = a.knockT || 0; a.knockT = before + dt; a.act = "idle";
+      if (before < 1.3 && a.knockT >= 1.3) say(host, "请进", 1.4);
+      if (a.knockT < 2.3) return true;
+      a.permit = d; a.knockT = 0;
+    }
+    d.hold = 1.4;
+  }
+  return false;
+}
+function updateDoors(dt) {
+  for (const d of doors) {
+    if (bossMode && boss.floor === d.id && Math.hypot(boss.x - d.x, boss.z - d.z) < 1.7) d.hold = .6;
+    d.hold -= dt; d.open += ((d.hold > 0 ? 1 : 0) - d.open) * (1 - Math.exp(-dt * 7)); d.leaf.rotation.y = d.base + d.open * 1.5;
+  }
+  upper.forEach((m) => (m.visible = bossMode));
+}
+
+/* ================= 风景：海、船、商场、奶茶酒吧街 ================= */
+const neon = [], glow = (c) => { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); neon.push([m, new THREE.Color(c)]); return m; };
+const sea = mat(0x1f78a8, .15, .4);
+const slab = (w, h, d, m, x, y, z, p = scene) => { const o = box(p, w, h, d, m, x, y, z); o.castShadow = false; return o; };
+slab(300, .04, 170, sea, 0, -.01, 119); slab(70, .2, 5, mat(0xc9b28c, .9), 0, .05, 31.5);
+for (let x = -30; x <= 30; x += 3) { slab(.08, .9, .08, M.dark, x, .6, 33.8); slab(.18, .18, .18, glow(0xffd28a), x, 1.1, 33.8); }
+slab(60, .06, .08, M.dark, 0, .95, 33.8);
+const boats = [[-25, 45, 1, 1], [12, 58, -1, 1.6], [35, 78, 1, 2.4], [-40, 100, -1, 3]].map(([x, z, dir, k]) => {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); scene.add(g);
+  slab(4, .6, 1.4, M.white, 0, .35, 0, g); slab(1.6, .7, 1, M.navy, -.4 * dir, 1, 0, g); slab(.08, 1.6, .08, M.dark, .8 * dir, 1.4, 0, g);
+  for (let i = -1; i <= 1; i++) slab(.2, .2, .05, glow(0xffe6a0), -.4 * dir + i * .45, 1.05, -.53, g);
+  return { g, dir };
+});
+// 右边：高级商场
+slab(8, 12, 24, mat(0xe8e2d6, .5, .2), 33, 6, 2);
+for (let y = 1.6; y < 11; y += 2.6) for (let z = -8; z <= 12; z += 4) slab(.1, 1.8, 3.2, glow(0xffdca0), 28.95, y, z);
+slab(.3, .3, 24.4, glow(0xd4af37), 28.9, 12.1, 2); panel(scene, "THE HARBOUR MALL", 14, 1.5, 28.7, 11.2, 2, -Math.PI / 2, "#151515", "#f3d98b");
+// 左边：奶茶酒吧街
+slab(5, .08, 30, mat(0x5a4a42, .9), -27.5, .03, 1);
+[["奶茶 BOBA", 0xff8fb1], ["MOON BAR", 0x7c5cff], ["糖水铺", 0xffb020], ["LIVE BAR", 0x19d3c5], ["果茶屋", 0x67d96b]].forEach(([n, c], i) => {
+  const z = -11 + i * 6;
+  slab(3.5, 3.6, 5, mat(0x3a3440, .8), -32, 1.8, z); slab(.1, 1.4, 3.6, glow(0xffc678), -30.2, 1.1, z); slab(1.2, .14, 4.6, glow(c), -29.8, 2.35, z);
+  panel(scene, n, 3.6, .8, -30.15, 3.1, z, Math.PI / 2, "#14101c", "#" + c.toString(16).padStart(6, "0"));
+  slab(.8, .06, .8, M.walnut, -27.6, .8, z); slab(.08, .8, .08, M.dark, -27.6, .4, z);
+  for (let k = 0; k < 6; k++) slab(.14, .2, .14, glow(k % 2 ? c : 0xfff0b0), -26, 3.3 - Math.sin(k / 5 * Math.PI) * .35, z - 2.5 + k);
+});
+function scenery(day, dt) {
+  for (const [m, c] of neon) m.color.copy(c).multiplyScalar(1 - day * .45);
+  sea.color.setHex(0x1f78a8).multiplyScalar(.18 + day * .82);
+  for (const b of boats) { b.g.position.x += b.dir * dt * 1.5; if (Math.abs(b.g.position.x) > 80) b.g.position.x = -80 * b.dir; }
+}
+
 /* ================= 天花板灯 ================= */
 const glowTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
 const glowMat = (color) => new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
@@ -680,6 +750,7 @@ function updateSky(dt) {
   const a = Math.PI * t; sun.position.set(-Math.cos(a) * 35, 12 + Math.sin(a) * 38, 26);
   sun.color.set(sunUp ? 0xfff1dc : 0x8fa8e0); sun.intensity = sunUp ? .35 + day * 1.35 : .35;
   hemi.intensity = .22 + day * .55; renderer.toneMappingExposure = .66 + day * .38;
+  scenery(day, dt);
   lampPost.color.set(day < .5 ? 0xffdf9e : 0x777777); streetPool.opacity = (1 - day) * .55;
   const busy = new Set(agents.filter((x) => x.present && !x.riding).map((x) => x.floor));
   Object.values(F).forEach((f) => {
@@ -825,7 +896,7 @@ function poseFor(a, t) {
     Object.assign(p, { ny: Math.sin(u * .45) * .45, ls: Math.sin(u * 1.1) * .03, rs: -Math.sin(u * 1.1) * .03 });
   }
   if (a.holding === "tray" && act === "walk") Object.assign(p, { ls: -.5, rs: -.5, le: -1.1, re: -1.1 });
-  if (t < a.greetUntil) Object.assign(p, { rs: -2.6, rz: .35 + Math.sin(t * 9) * .3, re: -.5, ny: a.lookYaw, nx: -.05 });
+  if (t < a.greetUntil) Object.assign(p, { ny: a.lookYaw, nx: .06 + Math.max(0, Math.sin((a.greetUntil - t) * 4)) * .18 });   // 点头问好
   return p;
 }
 function animateBody(a, t, dt) {
@@ -928,7 +999,8 @@ function updateAgent(a, dt, t) {
       leg.time ??= 1 + Math.abs(F[leg.ride].level - F[a.floor].level) * .45;
       leg.time -= dt;
       if (leg.time <= 0) { place(a, LIFT.x, LIFT.inZ, leg.ride); openLift(leg.ride); a.riding = false; a.path.shift(); }
-    } else if (leg.enter) { place(a, root.x, root.z, leg.enter); a.path.shift(); }
+    } else if (leg.x !== undefined && knock(a, dt)) { return; }
+    else if (leg.enter) { place(a, root.x, root.z, leg.enter); a.path.shift(); }
     else {
       const dx = leg.x - root.x, dz = leg.z - root.z, dist = Math.hypot(dx, dz), speed = 1.55 * walkBoost;
       a.act = "walk";
@@ -1260,26 +1332,51 @@ function setBoss(on) {
   controls.enabled = !on; camGoal = null; boss.keys.clear();
   camera.fov = on ? 68 : 34; camera.near = on ? .08 : .5; camera.updateProjectionMatrix();
   if (on) {
-    Object.assign(boss, { x: 0, z: 16.5, yaw: 0, pitch: .04, floor: "G" });
+    Object.assign(boss, { x: 0, z: 16.5, yaw: 0, pitch: .04, floor: "G", ride: null, auto: [], to: null });
     Object.values(F).forEach((f) => { f.group.visible = true; f.shell.visible = true; }); roof.visible = true;
     drawerOpen = false; $("dock").classList.remove("open"); $("btnDrawer").classList.remove("active");
     agents.forEach((a) => (a.greetedAt = -99));
     toast("WASD / 方向键走动，拖动画面转头；点下面楼层坐电梯"); bossHud();
   } else setView("ALL");
 }
-function bossFloor(id) {   // 坐电梯到某一层
-  if (!F[id]) return;
-  Object.assign(boss, { floor: id, x: LIFT.x, z: -6.4, yaw: Math.PI, pitch: -.08 }); openLift(id); bossHud();
-  agents.forEach((a) => (a.greetedAt = -99));
+const CAB = -D / 2 + .35;
+function bossFloor(id) {   // 走进电梯 → 关门 → 运行 → 开门
+  if (!F[id] || boss.ride || id === boss.floor) return;
+  boss.to = id; boss.auto = [];
+  if (boss.z >= CAB) {
+    let from = { x: boss.x, z: boss.z };
+    if (boss.floor === "G" && boss.z > D / 2 - .3) { from = { x: 0, z: 7.4 }; boss.auto.push({ x: 0, z: 9.6 }, from); }
+    boss.auto.push(...findPath(F[boss.floor], from, { x: LIFT.x, z: LIFT.z }), { x: LIFT.x, z: LIFT.z });
+  }
+  boss.auto.push({ x: LIFT.x, z: LIFT.inZ });
+  toast("前往电梯 → " + id);
+}
+function rideBoss(dt) {
+  if (boss.auto?.length) {
+    const p = boss.auto[0], dx = p.x - boss.x, dz = p.z - boss.z, d = Math.hypot(dx, dz), v = 3 * dt;
+    if (p.z < CAB) { openLift(boss.floor); if (boss.z >= CAB && lifts.find((l) => l.f.id === boss.floor).open < .8) return; }
+    if (d > .05) boss.yaw = Math.atan2(-dx, -dz);
+    if (d <= v) { boss.x = p.x; boss.z = p.z; boss.auto.shift(); } else { boss.x += dx / d * v; boss.z += dz / d * v; }
+  } else if (boss.to) {
+    boss.yaw = Math.PI; boss.pitch = 0;
+    const from = F[boss.floor].level, to = F[boss.to].level;
+    boss.ride = { from, to, id: boss.to, t: 0, dur: 1.5 + Math.abs(to - from) * .7 }; boss.to = null;
+    toast((to > from ? "▲ 上行 " : "▼ 下行 ") + boss.ride.id);
+  }
 }
 function bossHud() {
   $("tabs").innerHTML = FLOORS.map((f) => `<button class="tab ${boss.floor === f.id ? "active" : ""}" data-id="${f.id}">${f.id}</button>`).join("");
   $("dockTitle").textContent = "👔 " + F[boss.floor].title; $("taskTeam").value = boss.floor;
 }
 function canStand(x, z) {
+  if (z < CAB || boss.z < CAB) {   // 电梯门口与轿厢
+    const l = lifts.find((l) => l.f.id === boss.floor);
+    if (Math.abs(x - LIFT.x) > .6 || z < LIFT.inZ - .3 || l.open < .8) return boss.z < CAB && z < CAB && Math.abs(x - LIFT.x) <= .6 && z >= LIFT.inZ - .3;
+    if (z < -D / 2 + .6) return true;
+  }
   if (boss.floor === "G" && z > D / 2 - .25) {
     if (z < D / 2 + .25) return Math.abs(x) < 1.35;   // 只能从大门进出
-    return Math.abs(x) < 20 && z < 26;
+    return Math.abs(x) < 28 && z < 33.3;
   }
   if (Math.abs(x) > W / 2 - .3 || z > D / 2 - .3 || z < -D / 2 + .35) return false;
   const [i, j] = toCell(x, z); return !F[boss.floor].grid[j * GW + i];
@@ -1295,7 +1392,9 @@ function updateBoss(dt) {
   boss.yaw += ((on("KeyQ") ? 1 : 0) - (on("KeyE") ? 1 : 0)) * dt * 1.8;
   const fwd = (on("KeyW", "ArrowUp") ? 1 : 0) - (on("KeyS", "ArrowDown") ? 1 : 0);
   const side = (on("KeyD", "ArrowRight") ? 1 : 0) - (on("KeyA", "ArrowLeft") ? 1 : 0);
-  if (fwd || side) {
+  if (fwd || side) { boss.auto = []; boss.to = null; }
+  if (!boss.ride) rideBoss(dt);
+  if ((fwd || side) && !boss.ride) {
     const len = Math.hypot(fwd, side), sp = (on("ShiftLeft", "ShiftRight") ? 5.5 : 3) * dt / len;
     const dx = (-Math.sin(boss.yaw) * fwd + Math.cos(boss.yaw) * side) * sp, dz = (-Math.cos(boss.yaw) * fwd - Math.sin(boss.yaw) * side) * sp;
     if (canStand(boss.x + dx, boss.z)) boss.x += dx;
@@ -1303,9 +1402,15 @@ function updateBoss(dt) {
     boss.bob += dt * 9;
   }
   const outside = boss.floor === "G" && boss.z > D / 2;
-  camera.position.set(boss.x, (outside ? 0 : F[boss.floor].level * H + .2) + 1.62 + Math.sin(boss.bob) * .025, boss.z);
+  let level = F[boss.floor].level;
+  const r = boss.ride;
+  if (r) {
+    r.t += dt; const k = THREE.MathUtils.smoothstep(r.t, .6, r.dur - .3); level = r.from + (r.to - r.from) * k;
+    if (r.t >= r.dur) { boss.floor = r.id; boss.ride = null; level = r.to; openLift(r.id); bossHud(); agents.forEach((a) => (a.greetedAt = -99)); toast("叮！" + r.id + " 到了"); }
+  }
+  camera.position.set(boss.x, (outside ? 0 : level * H + .2) + 1.62 + Math.sin(boss.bob) * .025, boss.z);
   camera.rotation.set(boss.pitch, boss.yaw, 0, "YXZ");
-  if (Math.hypot(boss.x - LIFT.x, boss.z - LIFT.z) < 1.8) openLift(boss.floor);
+  if (Math.hypot(boss.x - LIFT.x, boss.z - LIFT.z) < 1.8 && !boss.ride) openLift(boss.floor);
   for (const a of agents) {
     const r = a.body.root;
     if (!a.present || a.riding || !(a.floor === boss.floor || (boss.floor === "G" && a.floor === "OUT"))) continue;
@@ -1370,7 +1475,7 @@ function step(dt) {
   walkBoost = speed === 0 ? 0 : speed >= 120 ? 2.6 : speed >= 30 ? 1.25 : 1;
   const adt = speed === 0 && !realMode ? 0 : dt;
   if (adt) {
-    schedule(); updateTasks(adt, simMin); updateLifts(adt); updateCat(adt);
+    schedule(); updateTasks(adt, simMin); updateLifts(adt); updateDoors(dt); updateCat(adt);
     for (const a of [...agents]) updateAgent(a, adt, now);
     if (isOpen() && now > nextVisitorAt) { nextVisitorAt = now + rand(25, 50); if (agents.filter((a) => a.visitor).length < 3) spawnVisitor(); }
     for (const c of traffic) { c.car.position.x += c.dir * 6 * adt; if (Math.abs(c.car.position.x) > 34) c.car.position.x = -34 * c.dir; }
