@@ -156,12 +156,13 @@ const $ = (id) => document.getElementById(id);
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); }
 
 /* ================= 渲染器 ================= */
-const renderer = new THREE.WebGLRenderer({ canvas: $("scene"), antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas: $("scene"), antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 
 const labelRenderer = new CSS2DRenderer({ element: $("labels") });
 labelRenderer.setSize(innerWidth, innerHeight);
@@ -179,7 +180,7 @@ controls.maxPolarAngle = Math.PI * 0.48;
 const hemi = new THREE.HemisphereLight(0xffffff, 0xb8bcc4, 0.75);
 const sun = new THREE.DirectionalLight(0xfff4e6, 1.7);
 sun.position.set(20, 45, 28); sun.castShadow = true;
-sun.shadow.mapSize.setScalar(matchMedia("(pointer: coarse)").matches ? 1024 : 2048);
+sun.shadow.mapSize.setScalar(4096);
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 35, bottom: -30, near: 5, far: 120 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(hemi, sun);
