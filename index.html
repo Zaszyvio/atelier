@@ -118,7 +118,7 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /* ================= 配置：名字、薪水、楼层都在这里改 ================= */
-const WORK_START = 9 * 60, WORK_END = 17 * 60, LUNCH_START = 12 * 60 + 30, LUNCH_END = 13 * 60 + 30;
+const WORK_START = 0, WORK_END = 24 * 60, LUNCH_START = 12 * 60 + 30, LUNCH_END = 13 * 60 + 30;
 const PAYDAY = 25;                       // 每月几号自动出工资单
 const H = 3.3, W = 24, D = 16;           // 层高、楼面宽深
 const LIFT = { x: 4.8, z: -7.3, inZ: -9.1 };
@@ -931,9 +931,9 @@ function makeAgent(id, name, role, salary, floorId, leader, visitor = false, gen
   const el = document.createElement("div"); el.className = "tag"; el.innerHTML = `<div class="say"></div><div class="name">${esc(name)}</div>`;
   const label = new CSS2DObject(el); label.position.y = 1.95; body.root.add(label);
   const a = { id, name, role, salary, home: floorId, leader, visitor, body, label, el, seed: rand(0, 10), floor: floorId, desk: null,
-    present: false, sitting: false, seatY: .5, act: "idle", holding: null, path: [], steps: [], timer: 0, stride: 0, energy: rand(65, 100),
-    status: "未到岗", greetUntil: 0, greetedAt: -99, lookYaw: 0, mode: "off", spotRef: null, say: "", sayUntil: 0, arriveAt: WORK_START - rand(2, 14), leaveAt: WORK_END + rand(0, 8), lunched: false };
-  body.root.visible = false; scene.add(body.root); agents.push(a); return a;
+    present: true, sitting: false, seatY: .5, act: "idle", holding: null, path: [], steps: [], timer: 0, stride: 0, energy: rand(65, 100),
+    status: "解决问题中", greetUntil: 0, greetedAt: -99, lookYaw: 0, mode: "work", spotRef: null, say: "", sayUntil: 0, arriveAt: WORK_START, leaveAt: WORK_END, lunched: false };
+  body.root.visible = true; scene.add(body.root); agents.push(a); return a;
 }
 Object.entries(ROSTER).forEach(([fid, list]) => list.forEach(([name, role, pay, leader, gender], i) => {
   const a = makeAgent(`${fid}_${i}`, name, role, store.salary[`${fid}_${i}`] ?? pay, fid, !!leader, false, gender);
@@ -1183,8 +1183,8 @@ let sim = new Date(2027, 0, 4, 8, 44, 0);     // 模拟从周一开始
 let speed = 30, realMode = false, walkBoost = 1, now = 0;
 const klNow = () => { const d = new Date(Date.now() + 8 * 3600e3); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()); };
 const minutes = () => sim.getHours() * 60 + sim.getMinutes() + sim.getSeconds() / 60;
-const isWorkday = () => sim.getDay() >= 1 && sim.getDay() <= 5;
-const isOpen = () => isWorkday() && minutes() >= WORK_START && minutes() < WORK_END;
+const isWorkday = () => true;
+const isOpen = () => true;
 function advanceClock(dt) {
   const before = sim.getTime();
   const empty = agents.every((a) => a.mode === "off");
@@ -1198,14 +1198,12 @@ function schedule() {
   const m = minutes();
   for (const a of agents) {
     if (a.visitor) continue;
-    if (a.present && !a.otDecided && isWorkday() && m >= WORK_END - 2 && a.mode !== "leaving") { decideOT(a); if (a.ot) { say(a, "今天 OT 一下", 4); a.status = "OT 加班中"; } }
-    if (isWorkday() && a.mode === "off" && m >= a.arriveAt && m < WORK_END - 20) arrive(a);
-    else if (a.mode !== "off" && a.mode !== "leaving" && (m >= a.leaveAt || !isWorkday())) leave(a);
+    if (!a.present) arrive(a);
     else if (a.mode === "work" && m >= LUNCH_START && m < LUNCH_START + 5 && !a.lunched && a.home !== "G") { a.lunched = true; a.steps = []; a.timer = 0; }
     if (m < LUNCH_START - 10) a.lunched = false;
   }
   const d = sim.getDate(), key = monthKey();
-  if (d >= PAYDAY && isOpen() && m >= 10 * 60 && !store.payroll[key]) createPayroll();
+  if (d >= PAYDAY && m >= 10 * 60 && !store.payroll[key]) createPayroll();
 }
 const resetAll = () => { agents.filter((a) => a.visitor).forEach(removeVisitor); tasks.forEach((k) => { if (k.phase === "meeting") k.phase = "queued"; }); agents.forEach((a) => {
   a.ot = false; a.otDecided = false; a.ate = false; a.leaveAt = WORK_END + rand(0, 8); a.riding = false;
