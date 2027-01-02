@@ -118,7 +118,7 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /* ================= 配置：名字、薪水、楼层都在这里改 ================= */
-const WORK_START = 9 * 60, WORK_END = 17 * 60, LUNCH_START = 12 * 60 + 30, LUNCH_END = 13 * 60 + 30;
+const WORK_START = 0, WORK_END = 9999, LUNCH_START = 9999, LUNCH_END = 9999;
 const PAYDAY = 25;                       // 每月几号自动出工资单
 const H = 3.3, W = 24, D = 16;           // 层高、楼面宽深
 const LIFT = { x: 4.8, z: -7.3, inZ: -9.1 };
@@ -1183,7 +1183,7 @@ let sim = new Date(2027, 0, 4, 8, 44, 0);     // 模拟从周一开始
 let speed = 30, realMode = false, walkBoost = 1, now = 0;
 const klNow = () => { const d = new Date(Date.now() + 8 * 3600e3); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()); };
 const minutes = () => sim.getHours() * 60 + sim.getMinutes() + sim.getSeconds() / 60;
-const isWorkday = () => sim.getDay() >= 1 && sim.getDay() <= 5;
+const isWorkday = () => true;
 const isOpen = () => isWorkday() && minutes() >= WORK_START && minutes() < WORK_END;
 function advanceClock(dt) {
   const before = sim.getTime();
