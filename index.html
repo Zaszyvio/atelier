@@ -1263,7 +1263,7 @@ function renderPanel() {
   let html = `<div class="grid">${list.map((a) => `<div class="card ${selected === a.id ? "active" : ""}" data-aid="${a.id}"><b>${esc(a.name)}</b><span>${a.home} · ${esc(a.role)}</span><span data-st="${a.id}">${esc(a.status)}</span></div>`).join("")}</div>`;
   const ts = tasks.filter((k) => !F[view] || k.floor === view).slice(-6).reverse();
   const label = { queued: "排队中", meeting: "开会中", doing: "执行中", done: "已完成" };
-  html += `<h4>任务</h4>` + (ts.length ? `<table>${ts.map((k) => `<tr><td>${k.floor}</td><td>${esc(k.text)}${k.reply ? `<br><small>🤖 ${esc(k.reply)}</small>` : ""}</td><td data-k="${k.id}">${label[k.phase]} ${k.phase === "doing" ? Math.floor(k.progress) + "%" : ""}</td></tr>`).join("")}</table>` : `<span class="dock-sub">还没有任务</span>`);
+  html += `<h4>任务</h4>` + (ts.length ? `<table>${ts.map((k) => `<tr><td>${k.floor}</td><td>${esc(k.text)}${k.reply ? `<br><small>🤖 ${esc(k.reply).replace(/\*\*/g, '').replace(/\\n/g, '<br>')}</small>` : ""}</td><td data-k="${k.id}">${label[k.phase]} ${k.phase === "doing" ? Math.floor(k.progress) + "%" : ""}</td></tr>`).join("")}</table>` : `<span class="dock-sub">还没有任务</span>`);
   if (view === "6F" || view === "5F") {
     const keys = Object.keys(store.payroll).sort().reverse().slice(0, 4);
     html += `<h4>工资单（模拟，未计 EPF / SOCSO / PCB）</h4><button class="pill" id="btnPayroll">生成本月工资单</button>
